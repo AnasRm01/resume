@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResumeForge</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* New palette: deep navy + warm amber */
+  --bg:   #0d1117;
+  --bg2:  #161b22;
+  --bg3:  #1c2333;
+  --bg4:  #21262d;
+  --card: #252d3a;
+  --edge: rgba(255,255,255,.06);
+  --edge2:rgba(255,255,255,.12);
+  --edge3:rgba(255,255,255,.2);
+  --snow: #e6edf3;
+  --g1:   #8b949e;
+  --g2:   #6e7681;
+  --g3:   #30363d;
+  --amber:#f0a500;
+  --amber2:#d4920a;
+  --amber3:rgba(240,165,0,.12);
+  --amber4:rgba(240,165,0,.06);
+  --teal: #39d353;
+  --red:  #f85149;
+  --blue: #58a6ff;
+  --r:  12px;
+  --r2:  7px;
+  --r3:  4px;
+  --ff:'Inter',sans-serif;
+  --fd:'DM Serif Display',serif;
+  --fm:'JetBrains Mono',monospace;
+  --shadow: 0 1px 3px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.3);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--snow);font-family:var(--ff);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
+input,textarea,select,button{font-family:inherit}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--g3);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--g2)}
+
+/* ── PAGE SYSTEM ── */
+.page{display:none!important}
+.page.on{display:flex!important;flex-direction:column;min-height:100vh}
+#pg-land.on{align-items:center;justify-content:center}
+
+/* ── LANGUAGE PICKER ── */
+#lang-pick{
+  position:fixed;inset:0;z-index:1000;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  padding:40px 24px;
+}
+#lang-pick.hide{display:none!important}
+.lp-inner{text-align:center;max-width:640px;width:100%}
+.lp-logo{
+  font-family:var(--fd);font-size:26px;font-style:italic;
+  letter-spacing:-.01em;margin-bottom:52px;
+  color:var(--snow);
+}
+.lp-logo span{color:var(--amber);font-style:normal}
+.lp-title{
+  font-family:var(--fd);font-size:clamp(26px,4.5vw,46px);
+  font-weight:400;font-style:italic;line-height:1.1;
+  margin-bottom:12px;color:var(--snow);
+}
+.lp-title em{font-style:normal;color:var(--amber)}
+.lp-sub{font-size:14px;color:var(--g1);margin-bottom:44px;line-height:1.7}
+.lp-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:560px;margin:0 auto}
+.lp-card{
+  background:var(--bg2);border:1.5px solid var(--edge2);border-radius:var(--r);
+  padding:28px 18px 22px;cursor:pointer;text-align:center;
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+  position:relative;overflow:hidden;
+}
+.lp-card:hover{border-color:var(--amber);transform:translateY(-4px);box-shadow:0 16px 40px rgba(240,165,0,.12)}
+.lp-card.es-card:hover{border-color:#e85d2f;box-shadow:0 16px 40px rgba(232,93,47,.12)}
+.lp-card.fr-card:hover{border-color:#4d9fff;box-shadow:0 16px 40px rgba(77,157,255,.12)}
+.lp-flag{font-size:40px;margin-bottom:10px;display:block}
+.lp-card-title{font-family:var(--fd);font-size:17px;font-style:italic;margin-bottom:3px}
+.lp-card-sub{font-size:11.5px;color:var(--g1)}
+.lp-card-badge{
+  display:inline-block;margin-top:12px;
+  padding:2px 10px;border-radius:100px;
+  font-family:var(--fm);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  background:var(--amber3);color:var(--amber);border:1px solid rgba(240,165,0,.25);
+}
+.lp-card.es-card .lp-card-badge{background:rgba(232,93,47,.1);color:#e85d2f;border-color:rgba(232,93,47,.25)}
+.lp-card.fr-card .lp-card-badge{background:rgba(77,157,255,.1);color:#4d9fff;border-color:rgba(77,157,255,.25)}
+
+/* ── TOPBAR ── */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  height:58px;padding:0 20px;
+  background:rgba(13,17,23,.95);
+  border-bottom:1px solid var(--edge);
+  backdrop-filter:blur(16px);
+  position:sticky;top:0;z-index:200;flex-shrink:0;
+}
+.tb-logo{
+  font-family:var(--fd);font-size:19px;font-style:italic;
+  cursor:pointer;display:flex;align-items:center;gap:3px;
+  color:var(--snow);letter-spacing:-.01em;
+}
+.tb-logo span{color:var(--amber);font-style:normal}
+.tb-steps{display:flex;align-items:center;gap:1px}
+.tp{
+  display:flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:100px;
+  font-size:11.5px;font-weight:500;
+  color:var(--g2);cursor:default;
+  transition:color .15s,background .15s;
+  white-space:nowrap;
+}
+.tp.reachable:not(.now):not(.done){color:var(--g1);cursor:pointer}
+.tp.reachable:not(.now):not(.done):hover{color:var(--snow);background:var(--bg3)}
+.tp.done{color:var(--teal);cursor:pointer}
+.tp.now{background:var(--amber3);color:var(--amber);cursor:pointer}
+.tp .tn{
+  width:18px;height:18px;border-radius:50%;
+  font-family:var(--fm);font-size:9px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bg3);flex-shrink:0;
+  border:1px solid var(--edge2);
+}
+.tp.done .tn{background:rgba(57,211,83,.15);color:var(--teal);border-color:rgba(57,211,83,.3)}
+.tp.now .tn{background:var(--amber);color:#000;border-color:var(--amber)}
+.tp-sep{color:var(--g3);font-size:10px;user-select:none;padding:0 1px}
+.tb-right{display:flex;gap:8px;align-items:center}
+
+/* Language toggle */
+.lang-toggle{
+  display:flex;align-items:center;
+  background:var(--bg3);border:1px solid var(--edge2);
+  border-radius:100px;padding:2px;gap:1px;
+}
+.lang-btn{
+  padding:4px 11px;border-radius:100px;
+  font-size:11px;font-weight:600;letter-spacing:.03em;
+  cursor:pointer;border:none;background:transparent;
+  color:var(--g2);transition:background .15s,color .15s;
+}
+.lang-btn.active{background:var(--amber);color:#000}
+
+.btn-sm{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:6px 14px;border-radius:var(--r2);
+  font-size:12.5px;font-weight:500;cursor:pointer;
+  border:1px solid var(--edge2);background:transparent;
+  color:var(--snow);transition:background .12s,border-color .12s;
+}
+.btn-sm:hover{background:var(--bg3);border-color:var(--edge3)}
+.btn-sm.amber{background:var(--amber);color:#000;border-color:var(--amber);font-weight:600}
+.btn-sm.amber:hover{background:var(--amber2)}
+
+/* ── LANDING ── */
+#pg-land{position:relative;overflow:hidden;padding:80px 24px}
+.land-bg{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 5%,rgba(240,165,0,.07) 0%,transparent 65%),
+    radial-gradient(ellipse 40% 40% at 90% 95%,rgba(88,166,255,.05) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 60% at 50% 100%,rgba(240,165,0,.04) 0%,transparent 70%);
+}
+.land-dots{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);
+  background-size:28px 28px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 10%,transparent 100%);
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 10%,transparent 100%);
+}
+.land-inner{position:relative;z-index:1;max-width:780px;text-align:center}
+.land-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--amber4);border:1px solid rgba(240,165,0,.2);
+  border-radius:100px;padding:5px 16px 5px 10px;
+  font-family:var(--fm);font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--amber);margin-bottom:32px;
+}
+.pill-dot{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.land-h1{
+  font-family:var(--fd);font-size:clamp(42px,7vw,90px);
+  font-weight:400;font-style:italic;line-height:.95;
+  letter-spacing:-.02em;margin-bottom:22px;color:var(--snow);
+}
+.land-h1 em{font-style:normal;color:var(--amber)}
+.land-sub{
+  font-size:17px;color:var(--g1);line-height:1.8;
+  max-width:520px;margin:0 auto 44px;font-weight:300;
+}
+.land-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:56px}
+.btn-amber{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--amber);color:#000;
+  font-size:14px;font-weight:700;letter-spacing:-.01em;
+  padding:13px 28px;border-radius:var(--r);
+  border:none;cursor:pointer;
+  transition:transform .18s,box-shadow .18s,background .15s;
+}
+.btn-amber:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(240,165,0,.25);background:var(--amber2)}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:8px;
+  background:transparent;color:var(--snow);
+  font-size:14px;font-weight:500;
+  padding:13px 28px;border-radius:var(--r);
+  border:1px solid var(--edge2);cursor:pointer;
+  transition:background .15s,border-color .15s;
+}
+.btn-ghost:hover{background:var(--bg2);border-color:var(--edge3)}
+.land-feats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.fp{
+  display:flex;align-items:center;gap:6px;
+  background:var(--bg2);border:1px solid var(--edge);
+  border-radius:100px;padding:7px 14px;
+  font-size:12.5px;color:var(--g1);
+}
+.fp-ok{color:var(--teal);font-size:12px}
+
+/* ── BUILDER ── */
+#pg-build{min-height:100vh}
+.build-body{display:flex;flex:1;height:calc(100vh - 58px);overflow:hidden}
+.form-pane{
+  width:440px;flex-shrink:0;overflow-y:auto;
+  background:var(--bg2);border-right:1px solid var(--edge);
+  padding:24px 22px 100px;
+}
+.prev-pane{
+  flex:1;overflow-y:auto;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;
+  padding:24px 20px 80px;
+}
+
+/* ── FORM SECTIONS ── */
+.fsec{display:none}.fsec.on{display:block}
+.fsec-eye{
+  font-family:var(--fm);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--amber);margin-bottom:7px;
+}
+.fsec-title{
+  font-family:var(--fd);font-size:22px;font-style:italic;
+  font-weight:400;letter-spacing:-.01em;margin-bottom:5px;
+}
+.fsec-desc{font-size:13px;color:var(--g1);line-height:1.65;margin-bottom:20px}
+.tip{
+  background:var(--amber4);
+  border:1px solid rgba(240,165,0,.15);
+  border-left:3px solid var(--amber);
+  border-radius:var(--r2);padding:11px 14px;margin-bottom:18px;
+}
+.tip-h{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin-bottom:4px}
+.tip p{font-size:12px;color:var(--g1);line-height:1.65}
+.fg{margin-bottom:13px}
+.fl{
+  display:flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:600;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--g1);margin-bottom:5px;
+}
+.fl .req{color:var(--amber)}
+.fl .hint{font-size:10px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--g2);margin-left:auto}
+.fi,.fta,.fsel{
+  width:100%;padding:9px 12px;
+  background:var(--bg3);border:1px solid var(--edge2);
+  border-radius:var(--r2);color:var(--snow);
+  font-size:13.5px;outline:none;resize:none;
+  appearance:none;transition:border-color .14s,box-shadow .14s;
+}
+.fi::placeholder,.fta::placeholder{color:var(--g3);font-size:12.5px}
+.fi:focus,.fta:focus,.fsel:focus{
+  border-color:var(--amber);
+  box-shadow:0 0 0 3px rgba(240,165,0,.1);
+}
+.fsel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236e7681' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+.fta{line-height:1.65}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips-wrap{
+  display:flex;flex-wrap:wrap;gap:5px;align-items:center;
+  background:var(--bg3);border:1px solid var(--edge2);
+  border-radius:var(--r2);padding:7px 10px;
+  min-height:42px;cursor:text;
+  transition:border-color .14s,box-shadow .14s;
+}
+.chips-wrap:focus-within{border-color:var(--amber);box-shadow:0 0 0 3px rgba(240,165,0,.1)}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--bg4);border:1px solid var(--edge2);
+  border-radius:var(--r3);padding:2px 8px;font-size:12px;color:var(--snow);
+}
+.chip-del{color:var(--g2);cursor:pointer;font-size:14px;line-height:1}
+.chip-del:hover{color:var(--red)}
+.chip-in{background:none;border:none;outline:none;color:var(--snow);font-size:12.5px;min-width:80px;flex:1}
+.chip-in::placeholder{color:var(--g3)}
+.rcard{
+  background:var(--bg3);border:1px solid var(--edge);
+  border-radius:var(--r);padding:14px;margin-bottom:10px;
+  transition:border-color .15s;
+}
+.rcard:hover{border-color:var(--edge2)}
+.rcard-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.rcard-lbl{font-size:12px;font-weight:600;color:var(--g1);letter-spacing:.03em}
+.rcard-del{
+  width:24px;height:24px;border-radius:var(--r3);
+  background:rgba(248,81,73,.07);border:1px solid rgba(248,81,73,.2);
+  color:var(--red);font-size:14px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .12s;line-height:1;
+}
+.rcard-del:hover{background:rgba(248,81,73,.15)}
+.add-row{
+  width:100%;padding:9px;background:none;
+  border:1.5px dashed var(--edge2);
+  border-radius:var(--r2);color:var(--g1);
+  font-size:12.5px;font-weight:500;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:border-color .14s,color .14s,background .14s;
+}
+.add-row:hover{border-color:var(--amber);color:var(--amber);background:var(--amber4)}
+.sub-lbl{
+  font-size:10.5px;font-weight:600;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--g2);
+  margin:18px 0 10px;padding-bottom:8px;
+  border-bottom:1px solid var(--edge);
+}
+.fnav{display:flex;gap:8px;margin-top:26px;padding-top:16px;border-top:1px solid var(--edge)}
+.btn-back{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:10px 16px;border-radius:var(--r2);
+  font-size:13.5px;font-weight:500;cursor:pointer;
+  border:1px solid var(--edge2);background:none;
+  color:var(--g1);transition:background .12s,color .12s,border-color .12s;
+}
+.btn-back:hover{background:var(--bg3);color:var(--snow);border-color:var(--edge3)}
+.btn-next{
+  flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:11px 22px;border-radius:var(--r2);
+  font-size:13.5px;font-weight:700;cursor:pointer;
+  border:none;background:var(--amber);color:#000;
+  transition:transform .15s,box-shadow .15s,background .15s;
+}
+.btn-next:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(240,165,0,.25);background:var(--amber2)}
+
+/* ── TEMPLATE PICKER ── */
+.tpl-picker-wrap{
+  width:100%;max-width:580px;margin-bottom:14px;
+}
+.tpl-picker-label{
+  font-family:var(--fm);font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--g2);
+  margin-bottom:10px;display:flex;align-items:center;gap:10px;
+}
+.tpl-picker-label::after{content:'';flex:1;height:1px;background:var(--edge)}
+.tpl-cards{display:flex;gap:9px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.tpl-cards::-webkit-scrollbar{height:2px}
+.tpl-card{
+  flex-shrink:0;
+  width:96px;border:2px solid var(--edge2);
+  border-radius:var(--r2);overflow:hidden;cursor:pointer;
+  transition:border-color .15s,transform .15s;
+  position:relative;
+}
+.tpl-card:hover{transform:translateY(-2px);border-color:var(--edge3)}
+.tpl-card.active{border-color:var(--amber);box-shadow:0 0 0 3px rgba(240,165,0,.12)}
+.tpl-thumb{height:60px;display:flex;align-items:flex-start;justify-content:center;padding:5px 4px;background:#fff;gap:3px}
+.tpl-thumb-col{display:flex;flex-direction:column;gap:2px;flex:1}
+.tpl-bar{border-radius:1px}
+.tpl-active-badge{
+  position:absolute;top:3px;right:3px;
+  background:var(--amber);color:#000;
+  font-family:var(--fm);font-size:7px;font-weight:700;
+  padding:1px 4px;border-radius:2px;letter-spacing:.05em;
+}
+.tpl-name{
+  font-size:10.5px;font-weight:600;text-align:center;
+  padding:5px 4px;background:var(--bg3);color:var(--g1);
+}
+.tpl-card.active .tpl-name{color:var(--amber)}
+
+/* ── ATS PANEL ── */
+.ats-box{
+  width:100%;max-width:580px;
+  background:var(--bg2);border:1px solid var(--edge);
+  border-radius:var(--r);padding:14px 16px;margin-bottom:12px;
+}
+.ats-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ats-lbl{font-family:var(--fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--g2)}
+.ats-badge{font-family:var(--fm);font-size:13px;font-weight:700;padding:2px 10px;border-radius:var(--r3)}
+.ats-badge.hi{background:rgba(57,211,83,.12);color:var(--teal)}
+.ats-badge.mid{background:var(--amber3);color:var(--amber)}
+.ats-badge.lo{background:rgba(248,81,73,.1);color:var(--red)}
+.ats-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.ats-name{font-size:11px;color:var(--g1);width:88px;flex-shrink:0}
+.ats-track{flex:1;height:3px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.ats-fill{height:100%;border-radius:2px;transition:width .5s cubic-bezier(.16,1,.3,1)}
+.ats-fill.hi{background:var(--teal)} .ats-fill.mid{background:var(--amber)} .ats-fill.lo{background:var(--red)}
+.ats-pct{font-family:var(--fm);font-size:9.5px;color:var(--g2);width:26px;text-align:right}
+
+/* ── PREVIEW PAPER ── */
+.prev-label{
+  font-family:var(--fm);font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--g2);
+  margin-bottom:12px;width:100%;max-width:580px;
+  display:flex;align-items:center;gap:10px;
+}
+.prev-label::after{content:'';flex:1;height:1px;background:var(--edge)}
+.paper-wrap{width:100%;max-width:580px;display:flex;justify-content:center}
+#rv{
+  background:#fff;color:#111;
+  width:210mm;min-height:297mm;
+  font-family:Arial,sans-serif;font-size:9.2pt;line-height:1.45;
+  box-shadow:0 20px 80px rgba(0,0,0,.7);
+  transform:scale(.58);transform-origin:top center;
+  margin-bottom:calc(-297mm * .42 + 10px);
+  border-radius:2px;
+}
+
+/* ── RESUME TEMPLATE STYLES (inside #rv) ── */
+
+/* TEMPLATE 1: Classic — clean centered header, bold section rules */
+.tpl-classic h1{font-size:18pt;font-weight:700;text-align:center;letter-spacing:.02em;margin-bottom:2px;text-transform:uppercase}
+.tpl-classic .rv-sub{text-align:center;font-size:9.5pt;font-weight:600;color:#333;margin-bottom:2px}
+.tpl-classic .rv-con{text-align:center;font-size:8.2pt;color:#555;margin-bottom:4px}
+.tpl-classic .rv-hr{border:none;border-top:2px solid #000;margin:4px 0 3px}
+.tpl-classic .rv-h2{font-size:8.6pt;font-weight:700;text-transform:uppercase;letter-spacing:.1em;border-bottom:1.5px solid #000;padding-bottom:1.5px;margin:10px 0 5px;color:#000}
+.tpl-classic .rv-sum{font-size:9pt;color:#222;line-height:1.5}
+.tpl-classic .rv-st{width:100%;border-collapse:collapse;font-size:9pt}
+.tpl-classic .rv-st td{padding:1.5px 6px 1.5px 0;vertical-align:top;width:50%}
+.tpl-classic .rv-ent{margin-bottom:8px}
+.tpl-classic .rv-etop{display:flex;justify-content:space-between;align-items:baseline}
+.tpl-classic .rv-eorg{font-weight:700;font-size:9.2pt}
+.tpl-classic .rv-edate{font-size:8pt;color:#666}
+.tpl-classic .rv-erole{font-size:8.5pt;font-style:italic;color:#444;margin-bottom:2px}
+.tpl-classic .rv-ul{padding-left:12px;margin-top:2px}
+.tpl-classic .rv-ul li{font-size:8.8pt;margin-bottom:1.5px;color:#222}
+.tpl-classic .rv-cgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:8.7pt}
+.tpl-classic .rv-cgrid div{margin-bottom:2px}
+.tpl-classic .rv-lang{display:flex;flex-wrap:wrap;gap:14px;font-size:9pt}
+.tpl-classic .rv-edu{font-size:8.8pt;margin-bottom:3px}
+.tpl-classic .rv-empty{text-align:center;padding:80px 0;color:#bbb;font-size:13px;font-style:italic}
+
+/* TEMPLATE 2: Modern — left sidebar accent strip, colored header */
+.tpl-modern{display:grid;grid-template-columns:5.5mm 1fr;min-height:297mm}
+.tpl-modern .rv-sidebar{background:#1a1a2e;width:5.5mm}
+.tpl-modern .rv-main{padding:12mm 13mm;font-family:Arial,sans-serif;font-size:9.2pt;line-height:1.45;display:flex;flex-direction:column}
+.tpl-modern h1{font-size:18pt;font-weight:700;letter-spacing:.01em;margin-bottom:2px;color:#1a1a2e;text-transform:uppercase}
+.tpl-modern .rv-sub{font-size:9.5pt;font-weight:600;color:#4a90d9;margin-bottom:2px}
+.tpl-modern .rv-con{font-size:8.2pt;color:#555;margin-bottom:5px}
+.tpl-modern .rv-hr{border:none;border-top:.8px solid #ddd;margin:5px 0 3px}
+.tpl-modern .rv-h2{font-size:8.5pt;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#4a90d9;padding-bottom:2px;border-bottom:1.5px solid #4a90d9;margin:10px 0 5px}
+.tpl-modern .rv-sum{font-size:9pt;color:#333;line-height:1.5}
+.tpl-modern .rv-st{width:100%;border-collapse:collapse;font-size:8.8pt}
+.tpl-modern .rv-st td{padding:1.5px 6px 1.5px 0;vertical-align:top;width:50%}
+.tpl-modern .rv-ent{margin-bottom:8px}
+.tpl-modern .rv-etop{display:flex;justify-content:space-between;align-items:baseline}
+.tpl-modern .rv-eorg{font-weight:700;font-size:9.2pt;color:#1a1a2e}
+.tpl-modern .rv-edate{font-size:8pt;color:#4a90d9;font-weight:600}
+.tpl-modern .rv-erole{font-size:8.5pt;color:#555;margin-bottom:2px}
+.tpl-modern .rv-ul{padding-left:12px;margin-top:2px}
+.tpl-modern .rv-ul li{font-size:8.8pt;margin-bottom:1.5px;color:#333}
+.tpl-modern .rv-cgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:8.7pt}
+.tpl-modern .rv-cgrid div{margin-bottom:2px}
+.tpl-modern .rv-lang{display:flex;flex-wrap:wrap;gap:14px;font-size:9pt}
+.tpl-modern .rv-edu{font-size:8.8pt;margin-bottom:3px}
+.tpl-modern .rv-empty{text-align:center;padding:80px 0;color:#bbb;font-size:13px;font-style:italic}
+.tpl-modern .rv-wrap{flex:1}
+
+/* TEMPLATE 3: Executive — two-column layout, dark header band */
+.tpl-exec{display:flex;flex-direction:column;min-height:297mm;font-family:Arial,sans-serif;font-size:9.2pt}
+.tpl-exec .rv-header{background:#1c2333;color:#fff;padding:11mm 14mm 8mm;margin:-13mm -15mm 0;margin-bottom:6px}
+.tpl-exec h1{font-size:19pt;font-weight:700;letter-spacing:.02em;color:#fff;margin-bottom:2px}
+.tpl-exec .rv-sub{font-size:9.5pt;font-weight:600;color:#f0a500;margin-bottom:3px}
+.tpl-exec .rv-con{font-size:8pt;color:#adb5bd;margin-bottom:0}
+.tpl-exec .rv-body{display:grid;grid-template-columns:2fr 1fr;gap:0;flex:1}
+.tpl-exec .rv-left{padding:3mm 5mm 3mm 0;border-right:1px solid #e0e0e0}
+.tpl-exec .rv-right{padding:3mm 0 3mm 5mm}
+.tpl-exec .rv-h2{font-size:8.3pt;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#1c2333;border-bottom:1.5px solid #1c2333;padding-bottom:1.5px;margin:9px 0 5px}
+.tpl-exec .rv-h2.gold{color:#f0a500;border-color:#f0a500}
+.tpl-exec .rv-sum{font-size:9pt;color:#333;line-height:1.55}
+.tpl-exec .rv-ent{margin-bottom:8px}
+.tpl-exec .rv-etop{display:flex;justify-content:space-between;align-items:baseline}
+.tpl-exec .rv-eorg{font-weight:700;font-size:9.2pt;color:#1c2333}
+.tpl-exec .rv-edate{font-size:8pt;color:#888}
+.tpl-exec .rv-erole{font-size:8.3pt;color:#f0a500;font-weight:600;margin-bottom:2px}
+.tpl-exec .rv-ul{padding-left:12px;margin-top:2px}
+.tpl-exec .rv-ul li{font-size:8.7pt;margin-bottom:1.5px;color:#333}
+.tpl-exec .rv-skill-pill{display:inline-block;background:#f0f4f8;border:1px solid #dde;border-radius:2px;padding:1.5px 6px;font-size:8pt;margin:1.5px 2px 1.5px 0;color:#333}
+.tpl-exec .rv-cert-item{font-size:8.3pt;margin-bottom:4px;color:#333;border-left:2px solid #f0a500;padding-left:5px}
+.tpl-exec .rv-edu-item{font-size:8.3pt;margin-bottom:5px;color:#333}
+.tpl-exec .rv-lang-item{display:flex;justify-content:space-between;font-size:8.3pt;margin-bottom:3px;border-bottom:1px dotted #eee;padding-bottom:2px;color:#333}
+.tpl-exec .rv-empty{text-align:center;padding:80px 0;color:#bbb;font-size:13px;font-style:italic}
+
+/* TEMPLATE 4: Minimal — ultra clean, thin lines, lots of whitespace */
+.tpl-minimal h1{font-size:22pt;font-weight:300;letter-spacing:.08em;text-transform:uppercase;color:#111;margin-bottom:3px}
+.tpl-minimal .rv-sub{font-size:9pt;font-weight:400;color:#888;letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px}
+.tpl-minimal .rv-con{font-size:8pt;color:#aaa;letter-spacing:.02em;margin-bottom:6px}
+.tpl-minimal .rv-hr{border:none;border-top:.5px solid #ddd;margin:6px 0 3px}
+.tpl-minimal .rv-h2{font-size:7.5pt;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#999;margin:14px 0 6px;padding-bottom:0;border:none}
+.tpl-minimal .rv-sum{font-size:9pt;color:#444;line-height:1.6;font-weight:300}
+.tpl-minimal .rv-st{width:100%;border-collapse:collapse;font-size:9pt}
+.tpl-minimal .rv-st td{padding:1.5px 6px 1.5px 0;vertical-align:top;width:50%;color:#444;font-weight:300}
+.tpl-minimal .rv-ent{margin-bottom:10px}
+.tpl-minimal .rv-etop{display:flex;justify-content:space-between;align-items:baseline}
+.tpl-minimal .rv-eorg{font-weight:600;font-size:9.2pt;color:#222;letter-spacing:.01em}
+.tpl-minimal .rv-edate{font-size:7.8pt;color:#bbb;letter-spacing:.03em}
+.tpl-minimal .rv-erole{font-size:8.5pt;color:#888;margin-bottom:3px;font-style:italic}
+.tpl-minimal .rv-ul{padding-left:0;margin-top:3px;list-style:none}
+.tpl-minimal .rv-ul li{font-size:8.7pt;margin-bottom:2px;color:#444;padding-left:10px;position:relative;font-weight:300}
+.tpl-minimal .rv-ul li::before{content:'—';position:absolute;left:0;color:#ccc}
+.tpl-minimal .rv-cgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:8.7pt;color:#444;font-weight:300}
+.tpl-minimal .rv-cgrid div{margin-bottom:2px}
+.tpl-minimal .rv-lang{display:flex;flex-wrap:wrap;gap:14px;font-size:9pt;color:#444;font-weight:300}
+.tpl-minimal .rv-edu{font-size:8.8pt;margin-bottom:3px;color:#444;font-weight:300}
+.tpl-minimal .rv-empty{text-align:center;padding:80px 0;color:#bbb;font-size:13px}
+
+/* ── SAVED PAGE ── */
+#pg-saved{min-height:100vh}
+.saved-inner{max-width:720px;margin:0 auto;padding:52px 24px;flex:1}
+.saved-title{font-family:var(--fd);font-size:34px;font-style:italic;font-weight:400;letter-spacing:-.01em;margin-bottom:28px}
+.saved-title span{color:var(--amber)}
+.sitem{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:14px;background:var(--bg2);border:1px solid var(--edge);
+  border-radius:var(--r);padding:16px 18px;margin-bottom:9px;
+  transition:border-color .14s,background .14s;
+}
+.sitem:hover{border-color:var(--edge2);background:var(--bg3)}
+.sitem-name{font-size:14px;font-weight:600;margin-bottom:3px}
+.sitem-meta{font-size:12px;color:var(--g2)}
+.sitem-tags{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.sitem-tag{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:10.5px;background:var(--bg3);border:1px solid var(--edge);
+  border-radius:100px;padding:2px 9px;color:var(--g1);
+}
+.sitem-btns{display:flex;gap:6px;flex-shrink:0}
+.sib{
+  padding:5px 13px;border-radius:var(--r2);
+  font-size:12px;font-weight:500;cursor:pointer;
+  border:1px solid var(--edge2);background:none;
+  color:var(--snow);transition:background .1s,border-color .1s;
+}
+.sib:hover{background:var(--bg3);border-color:var(--edge3)}
+.sib.amber{background:var(--amber);color:#000;border-color:var(--amber);font-weight:600}
+.sib.amber:hover{background:var(--amber2)}
+.sib.danger{border-color:rgba(248,81,73,.25);color:var(--red)}
+.sib.danger:hover{background:rgba(248,81,73,.07)}
+.saved-empty{color:var(--g2);font-size:14px;padding:40px 0;text-align:center}
+
+/* ── TOAST ── */
+#toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(16px);
+  background:var(--bg3);border:1px solid var(--edge2);
+  border-radius:var(--r2);padding:10px 20px;
+  font-size:13px;color:var(--snow);
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+  z-index:9999;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .22s cubic-bezier(.16,1,.3,1);
+  white-space:nowrap;
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.ok{border-color:rgba(57,211,83,.3);color:var(--teal)}
+
+@media(max-width:780px){
+  .build-body{flex-direction:column;height:auto;overflow:visible}
+  .form-pane{width:100%;border-right:none;border-bottom:1px solid var(--edge)}
+  #rv{transform:scale(.44);margin-bottom:calc(-297mm * .56 + 10px)}
+  .tb-steps{display:none}
+}
+@media(max-width:560px){
+  .lp-cards{grid-template-columns:1fr}
+  .land-h1{font-size:36px}
+}
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     LANGUAGE PICKER (shown first)
+══════════════════════════════ -->
+<div id="lang-pick">
+  <div class="lp-inner">
+    <div class="lp-logo"><em>Resume</em><span>Forge</span></div>
+    <div class="lp-title">Choose your<br><em>language</em></div>
+    <p class="lp-sub">You can switch languages at any time from the top bar.</p>
+    <div class="lp-cards">
+      <div class="lp-card" onclick="pickLang('en')">
+        <span class="lp-flag">🇺🇸</span>
+        <div class="lp-card-title">English</div>
+        <div class="lp-card-sub">English version</div>
+        <div class="lp-card-badge">EN</div>
+      </div>
+      <div class="lp-card es-card" onclick="pickLang('es')">
+        <span class="lp-flag">🇪🇸</span>
+        <div class="lp-card-title">Español</div>
+        <div class="lp-card-sub">Versión en español</div>
+        <div class="lp-card-badge" style="background:rgba(245,166,35,.1);color:#f5a623;border-color:rgba(245,166,35,.2)">ES</div>
+      </div>
+      <div class="lp-card fr-card" onclick="pickLang('fr')">
+        <span class="lp-flag">🇫🇷</span>
+        <div class="lp-card-title">Français</div>
+        <div class="lp-card-sub">Version française</div>
+        <div class="lp-card-badge" style="background:rgba(0,120,255,.1);color:#4d9fff;border-color:rgba(0,120,255,.2)">FR</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     LANDING
+══════════════════════════════ -->
+<div id="pg-land" class="page">
+  <div class="land-bg"></div>
+  <div class="land-dots"></div>
+  <div class="land-inner">
+    <div class="land-pill"><span class="pill-dot"></span><span id="lbl-badge">Free · ATS-Optimized · No Sign-up</span></div>
+    <h1 class="land-h1" id="lbl-h1">Build a resume<br>that gets you <em>hired.</em></h1>
+    <p class="land-sub" id="lbl-sub">Answer simple questions. We build a clean, ATS-optimized resume instantly. Download as PDF — free, forever.</p>
+    <div class="land-cta">
+      <button class="btn-amber" onclick="startNew()" id="lbl-cta1">&#9889; Build My Resume</button>
+      <button class="btn-ghost" onclick="goSaved()" id="lbl-cta2">&#128193; Load Saved Resume</button>
+    </div>
+    <div class="land-feats">
+      <div class="fp"><span class="fp-ok">&#10003;</span> <span class="t" data-k="feat1">Live Preview</span></div>
+      <div class="fp"><span class="fp-ok">&#10003;</span> <span class="t" data-k="feat2">ATS Score</span></div>
+      <div class="fp"><span class="fp-ok">&#10003;</span> <span class="t" data-k="feat3">PDF Download</span></div>
+      <div class="fp"><span class="fp-ok">&#10003;</span> <span class="t" data-k="feat4">Save &amp; Edit Later</span></div>
+      <div class="fp"><span class="fp-ok">&#10003;</span> <span class="t" data-k="feat5">100% Free</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     BUILDER
+══════════════════════════════ -->
+<div id="pg-build" class="page">
+  <div class="topbar">
+    <div class="tb-logo" onclick="goLand()"><em>Resume</em><span>Forge</span></div>
+    <div class="tb-steps" id="tb-steps"></div>
+    <div class="tb-right">
+      <div class="lang-toggle">
+        <button class="lang-btn" id="lt-en" onclick="switchLang('en')">EN</button>
+        <button class="lang-btn" id="lt-es" onclick="switchLang('es')">ES</button>
+        <button class="lang-btn" id="lt-fr" onclick="switchLang('fr')">FR</button>
+      </div>
+      <button class="btn-sm" onclick="saveData(false)" id="lbl-save">&#128190; Save</button>
+      <button class="btn-sm amber" onclick="doDownload()" id="lbl-dl">Download PDF</button>
+    </div>
+  </div>
+  <div class="build-body">
+    <div class="form-pane" id="form-pane">
+
+      <!-- Step 1 -->
+      <div class="fsec on" id="s1">
+        <div class="fsec-eye" id="eye1"></div>
+        <div class="fsec-title" id="title1"></div>
+        <div class="fsec-desc" id="desc1"></div>
+        <div class="tip"><div class="tip-h">&#128161; <span id="tip1h"></span></div><p id="tip1p"></p></div>
+        <div class="fg"><div class="fl"><span id="lbl-name"></span> <span class="req">*</span></div><input class="fi" id="p-name" oninput="liveRender()"></div>
+        <div class="fg"><div class="fl"><span id="lbl-jobtitle"></span> <span class="req">*</span></div><input class="fi" id="p-title" oninput="liveRender()"></div>
+        <div class="frow">
+          <div class="fg"><div class="fl"><span id="lbl-loc"></span></div><input class="fi" id="p-loc" oninput="liveRender()"></div>
+          <div class="fg"><div class="fl"><span id="lbl-phone"></span></div><input class="fi" id="p-phone" oninput="liveRender()"></div>
+        </div>
+        <div class="fg"><div class="fl"><span id="lbl-email"></span> <span class="req">*</span></div><input class="fi" id="p-email" type="email" oninput="liveRender()"></div>
+        <div class="frow">
+          <div class="fg"><div class="fl">LinkedIn URL</div><input class="fi" id="p-li" oninput="liveRender()"></div>
+          <div class="fg"><div class="fl"><span id="lbl-portfolio"></span></div><input class="fi" id="p-gh" oninput="liveRender()"></div>
+        </div>
+        <div class="fnav"><button class="btn-next" onclick="goStep(2)" id="lbl-next1"></button></div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="fsec" id="s2">
+        <div class="fsec-eye" id="eye2"></div>
+        <div class="fsec-title" id="title2"></div>
+        <div class="fsec-desc" id="desc2"></div>
+        <div class="tip"><div class="tip-h">&#9997;&#65039; <span id="tip2h"></span></div><p id="tip2p"></p></div>
+        <div class="fg">
+          <div class="fl"><span id="lbl-summary"></span> <span class="req">*</span><span class="hint" id="sum-cnt">0/600</span></div>
+          <textarea class="fta" id="p-sum" rows="6" style="min-height:120px" oninput="liveRender();cntUpd(this,'sum-cnt',600)"></textarea>
+        </div>
+        <div class="fnav">
+          <button class="btn-back" onclick="goStep(1)" id="lbl-back2"></button>
+          <button class="btn-next" onclick="goStep(3)" id="lbl-next2"></button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="fsec" id="s3">
+        <div class="fsec-eye" id="eye3"></div>
+        <div class="fsec-title" id="title3"></div>
+        <div class="fsec-desc" id="desc3"></div>
+        <div class="tip"><div class="tip-h">&#127919; <span id="tip3h"></span></div><p id="tip3p"></p></div>
+        <div id="sg-wrap"></div>
+        <button class="add-row" id="lbl-addskill" onclick="addSkillGroup()"></button>
+        <div class="fnav">
+          <button class="btn-back" onclick="goStep(2)" id="lbl-back3"></button>
+          <button class="btn-next" onclick="goStep(4)" id="lbl-next3"></button>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="fsec" id="s4">
+        <div class="fsec-eye" id="eye4"></div>
+        <div class="fsec-title" id="title4"></div>
+        <div class="fsec-desc" id="desc4"></div>
+        <div class="tip"><div class="tip-h">&#9889; <span id="tip4h"></span></div><p id="tip4p"></p></div>
+        <div id="exp-wrap"></div>
+        <button class="add-row" id="lbl-addexp" onclick="addExp()"></button>
+        <div class="fnav">
+          <button class="btn-back" onclick="goStep(3)" id="lbl-back4"></button>
+          <button class="btn-next" onclick="goStep(5)" id="lbl-next4"></button>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="fsec" id="s5">
+        <div class="fsec-eye" id="eye5"></div>
+        <div class="fsec-title" id="title5"></div>
+        <div class="fsec-desc" id="desc5"></div>
+        <div class="sub-lbl" id="lbl-edu-head"></div>
+        <div id="edu-wrap"></div>
+        <button class="add-row" id="lbl-addedu" onclick="addEdu()"></button>
+        <div class="sub-lbl" id="lbl-cert-head" style="margin-top:20px"></div>
+        <div id="cert-wrap"></div>
+        <button class="add-row" id="lbl-addcert" onclick="addCert()"></button>
+        <div class="fnav">
+          <button class="btn-back" onclick="goStep(4)" id="lbl-back5"></button>
+          <button class="btn-next" onclick="goStep(6)" id="lbl-next5"></button>
+        </div>
+      </div>
+
+      <!-- Step 6 -->
+      <div class="fsec" id="s6">
+        <div class="fsec-eye" id="eye6"></div>
+        <div class="fsec-title" id="title6"></div>
+        <div class="fsec-desc" id="desc6"></div>
+        <div id="lang-wrap"></div>
+        <button class="add-row" id="lbl-addlang" onclick="addLang()"></button>
+        <div style="margin-top:20px">
+          <div class="tip"><div class="tip-h">&#9989; <span id="tip6h"></span></div><p id="tip6p"></p></div>
+        </div>
+        <div class="fnav">
+          <button class="btn-back" onclick="goStep(5)" id="lbl-back6"></button>
+          <button class="btn-next" style="background:var(--teal);color:#000" onclick="doDownload()" id="lbl-finish"></button>
+        </div>
+      </div>
+
+    </div>
+    <div class="prev-pane">
+      <div class="prev-label" id="lbl-preview">Live Preview</div>
+      <div class="tpl-picker-wrap">
+        <div class="tpl-picker-label">Resume Design</div>
+        <div class="tpl-cards">
+          <div class="tpl-card active" id="tpl-btn-classic" onclick="setTemplate('classic')">
+            <div class="tpl-thumb" style="flex-direction:column;gap:2px">
+              <div class="tpl-bar" style="width:60%;height:5px;background:#111;align-self:center;margin-bottom:2px"></div>
+              <div class="tpl-bar" style="width:100%;height:2px;background:#000"></div>
+              <div class="tpl-bar" style="width:90%;height:2px;background:#ddd;margin-top:2px"></div>
+              <div class="tpl-bar" style="width:100%;height:2px;background:#ddd"></div>
+              <div class="tpl-bar" style="width:85%;height:2px;background:#ddd"></div>
+              <div class="tpl-bar" style="width:100%;height:2px;background:#000;margin-top:3px"></div>
+              <div class="tpl-bar" style="width:90%;height:2px;background:#ddd"></div>
+              <div class="tpl-bar" style="width:95%;height:2px;background:#ddd"></div>
+            </div>
+            <div class="tpl-active-badge" id="tpl-active-classic">✓</div>
+            <div class="tpl-name">Classic</div>
+          </div>
+          <div class="tpl-card" id="tpl-btn-modern" onclick="setTemplate('modern')">
+            <div class="tpl-thumb" style="padding:0;gap:0">
+              <div style="width:8px;background:#1a1a2e;height:100%;flex-shrink:0"></div>
+              <div style="flex:1;padding:4px 5px;display:flex;flex-direction:column;gap:2px">
+                <div class="tpl-bar" style="width:70%;height:5px;background:#1a1a2e"></div>
+                <div class="tpl-bar" style="width:50%;height:2px;background:#4a90d9"></div>
+                <div class="tpl-bar" style="width:90%;height:1.5px;background:#eee;margin-top:2px"></div>
+                <div class="tpl-bar" style="width:100%;height:2px;background:#ddd"></div>
+                <div class="tpl-bar" style="width:85%;height:2px;background:#ddd"></div>
+                <div class="tpl-bar" style="width:50%;height:2px;background:#4a90d9;margin-top:3px"></div>
+                <div class="tpl-bar" style="width:90%;height:2px;background:#ddd"></div>
+              </div>
+            </div>
+            <div class="tpl-active-badge" id="tpl-active-modern" style="display:none">✓</div>
+            <div class="tpl-name">Modern</div>
+          </div>
+          <div class="tpl-card" id="tpl-btn-exec" onclick="setTemplate('exec')">
+            <div class="tpl-thumb" style="flex-direction:column;gap:0;padding:0">
+              <div style="background:#1c2333;width:100%;padding:5px 5px 4px;flex-shrink:0">
+                <div class="tpl-bar" style="width:65%;height:5px;background:#fff;margin-bottom:2px"></div>
+                <div class="tpl-bar" style="width:45%;height:2px;background:#f0a500"></div>
+              </div>
+              <div style="display:grid;grid-template-columns:2fr 1fr;flex:1;padding:3px 3px 3px 5px;gap:3px">
+                <div style="display:flex;flex-direction:column;gap:2px">
+                  <div class="tpl-bar" style="width:80%;height:2px;background:#1c2333"></div>
+                  <div class="tpl-bar" style="width:100%;height:1.5px;background:#ddd"></div>
+                  <div class="tpl-bar" style="width:90%;height:1.5px;background:#ddd"></div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:2px;border-left:1px solid #eee;padding-left:3px">
+                  <div class="tpl-bar" style="width:90%;height:2px;background:#f0a500"></div>
+                  <div class="tpl-bar" style="width:80%;height:1.5px;background:#ddd"></div>
+                </div>
+              </div>
+            </div>
+            <div class="tpl-active-badge" id="tpl-active-exec" style="display:none">✓</div>
+            <div class="tpl-name">Executive</div>
+          </div>
+          <div class="tpl-card" id="tpl-btn-minimal" onclick="setTemplate('minimal')">
+            <div class="tpl-thumb" style="flex-direction:column;gap:3px;padding:6px 6px">
+              <div class="tpl-bar" style="width:65%;height:4px;background:#111;font-weight:300;align-self:flex-start"></div>
+              <div class="tpl-bar" style="width:45%;height:1.5px;background:#ccc"></div>
+              <div class="tpl-bar" style="width:100%;height:.5px;background:#ddd;margin-top:2px"></div>
+              <div class="tpl-bar" style="width:30%;height:1.5px;background:#bbb;margin-top:2px"></div>
+              <div class="tpl-bar" style="width:95%;height:1.5px;background:#eee"></div>
+              <div class="tpl-bar" style="width:85%;height:1.5px;background:#eee"></div>
+              <div class="tpl-bar" style="width:30%;height:1.5px;background:#bbb;margin-top:2px"></div>
+              <div class="tpl-bar" style="width:90%;height:1.5px;background:#eee"></div>
+            </div>
+            <div class="tpl-active-badge" id="tpl-active-minimal" style="display:none">✓</div>
+            <div class="tpl-name">Minimal</div>
+          </div>
+        </div>
+      </div>
+      <div class="ats-box">
+        <div class="ats-top">
+          <span class="ats-lbl" id="lbl-ats">ATS Score</span>
+          <span class="ats-badge lo" id="ats-badge">0%</span>
+        </div>
+        <div class="ats-row"><span class="ats-name" id="ats-c-lbl">Contact</span><div class="ats-track"><div class="ats-fill lo" id="af-c" style="width:0%"></div></div><span class="ats-pct" id="ap-c">0%</span></div>
+        <div class="ats-row"><span class="ats-name" id="ats-s-lbl">Summary</span><div class="ats-track"><div class="ats-fill lo" id="af-s" style="width:0%"></div></div><span class="ats-pct" id="ap-s">0%</span></div>
+        <div class="ats-row"><span class="ats-name" id="ats-sk-lbl">Skills</span><div class="ats-track"><div class="ats-fill lo" id="af-sk" style="width:0%"></div></div><span class="ats-pct" id="ap-sk">0%</span></div>
+        <div class="ats-row"><span class="ats-name" id="ats-e-lbl">Experience</span><div class="ats-track"><div class="ats-fill lo" id="af-e" style="width:0%"></div></div><span class="ats-pct" id="ap-e">0%</span></div>
+        <div class="ats-row"><span class="ats-name" id="ats-ed-lbl">Education</span><div class="ats-track"><div class="ats-fill lo" id="af-ed" style="width:0%"></div></div><span class="ats-pct" id="ap-ed">0%</span></div>
+      </div>
+      <div class="paper-wrap">
+        <div id="rv"><div class="rv-empty" id="rv-empty-msg">Start filling in your details and your resume will appear here.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SAVED PAGE
+══════════════════════════════ -->
+<div id="pg-saved" class="page">
+  <div class="topbar">
+    <div class="tb-logo" onclick="goLand()">Resume<span>Forge</span></div>
+    <div class="tb-right">
+      <div class="lang-toggle">
+        <button class="lang-btn" id="lt2-en" onclick="switchLang('en')">EN</button>
+        <button class="lang-btn" id="lt2-es" onclick="switchLang('es')">ES</button>
+        <button class="lang-btn" id="lt2-fr" onclick="switchLang('fr')">FR</button>
+      </div>
+      <button class="btn-sm amber" onclick="startNew()" id="lbl-new2">+ New</button>
+    </div>
+  </div>
+  <div class="saved-inner">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px">
+      <div class="saved-title" id="lbl-saved-title">My <span>Resumes</span></div>
+      <button class="btn-amber" onclick="startNew()" id="lbl-new3">+ Create New</button>
+    </div>
+    <div id="saved-list"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════
+   TRANSLATIONS
+═══════════════════════════════════ */
+var T = {
+  en: {
+    badge:'Free · ATS-Optimized · No Sign-up',
+    h1:'Build a resume<br>that gets you <em>hired.</em>',
+    sub:'Answer simple questions. We build a clean, ATS-optimized resume instantly. Download as PDF — free, forever.',
+    cta1:'&#9889; Build My Resume', cta2:'&#128193; Load Saved Resume',
+    feat1:'Live Preview',feat2:'ATS Score',feat3:'PDF Download',feat4:'Save & Edit Later',feat5:'100% Free',
+    steps:['Personal','Summary','Skills','Experience','Education','Languages'],
+    eye:['Step 1 of 6','Step 2 of 6','Step 3 of 6','Step 4 of 6','Step 5 of 6','Step 6 of 6 — Almost there!'],
+    title:['Personal Information','Professional Summary','Technical Skills','Work Experience','Education & Certifications','Languages'],
+    desc:[
+      'Your contact details appear at the top of every resume.',
+      '3–4 sentences. Recruiters read this in the first 6 seconds.',
+      'Type a skill and press Enter or comma to add it as a tag.',
+      'Jobs, internships, volunteer roles. Most recent first.',
+      'Degrees, diplomas, bootcamps, and professional certifications.',
+      'Add languages you speak, then review the preview and download.'
+    ],
+    tip1h:'ATS Tip',tip1p:'Include LinkedIn and a portfolio URL — they increase callback rates significantly.',
+    tip2h:'Formula',tip2p:'[Role] with experience in [skills]. Proficient in [tools]. Seeking [target role] to apply [your value].',
+    tip3h:'ATS Keywords',tip3p:'Use exact tool names: "Wazuh" not just "SIEM". Add 5–10 skills per category.',
+    tip4h:'Strong bullets',tip4p:'Start with action verbs: Deployed, Analyzed, Built, Configured. Add numbers: "20+ users", "50 incidents".',
+    tip6h:'Final Check',tip6p:'Review the live preview on the right. Check your name, email, dates. Aim for an ATS score of 80%+.',
+    lbl_name:'Full Name',lbl_jobtitle:'Target Job Title',lbl_loc:'City, Country',lbl_phone:'Phone',
+    lbl_email:'Email',lbl_portfolio:'Portfolio / GitHub',lbl_summary:'Your Summary',
+    ph_name:'e.g. John Smith',ph_title:'e.g. Junior SOC Analyst | Network Defense Specialist',
+    ph_loc:'City, Country',ph_phone:'+1 555 000 0000',ph_email:'you@email.com',
+    ph_li:'linkedin.com/in/yourname',ph_gh:'github.com/yourname',
+    ph_sum:'Junior Cybersecurity Analyst specializing in SOC operations and network security...',
+    back:'← Back',
+    next1:'Next: Summary →',next2:'Next: Skills →',next3:'Next: Experience →',
+    next4:'Next: Education →',next5:'Next: Languages →',finish:'🎉 Download PDF',
+    addskill:'+ Add Skill Category',addexp:'+ Add Experience',addedu:'+ Add Education',
+    addcert:'+ Add Certification',addlang:'+ Add Language',
+    edu_head:'Education',cert_head:'Certifications',
+    save:'&#128190; Save',dl:'Download PDF',
+    ats_lbl:'ATS Readability Score',
+    ats_c:'Contact Info',ats_s:'Summary',ats_sk:'Skills',ats_e:'Experience',ats_ed:'Education',
+    preview:'Live Preview — updates as you type',
+    saved_title:'My <span>Resumes</span>',new2:'+ New',new3:'+ Create New',
+    saved_empty:'No saved resumes yet.<br>Build one and it will appear here.',
+    rcard_skill:'Skill Category',rcard_exp:'Experience',rcard_edu:'Education',rcard_cert:'Certification',rcard_lang:'Language',
+    sg_cat:'Category Name',sg_cat_ph:'e.g. SOC & SIEM, Networking, Pen Testing...',
+    skills_lbl:'Skills',skills_hint:'Press Enter or comma to add',skills_ph:'Type a skill...',
+    company:'Company',role:'Job Title',type:'Type',loc_f:'Location',start:'Start Date',end:'End Date',
+    achievements:'Achievements',ach_hint:'Action verb + numbers',
+    ach_ph:'Deployed Wazuh for 10+ users, reducing response time by 30%...',
+    addbullet:'+ Add bullet',bullet_ph:'Describe what you did...',
+    degree:'Degree / Diploma',degree_ph:'e.g. Bachelor of Science in Computer Science',
+    institution:'Institution',inst_ph:'University / School',year_lbl:'Year',
+    cert_name:'Certification Name',cert_name_ph:'e.g. Junior Cybersecurity Analyst',
+    issuer:'Issuer',issuer_ph:'e.g. Cisco',date_lbl:'Date Issued',date_ph:'e.g. Dec 2025',
+    language:'Language',lang_ph:'e.g. English',level:'Level',
+    types:['Full-time','Part-time','Internship','Volunteer','Freelance','Remote'],
+    levels:['Native','Professional','Intermediate','Elementary','Basic'],
+    toast_saved:'Saved! ✓',toast_del:'Deleted',toast_pdf:'PDF downloaded! ✓',
+    rv_empty:'Start filling in your details and your resume will appear here.',
+    rv_sections:{summary:'Professional Summary',skills:'Technical Skills',exp:'Professional Experience',edu:'Education',certs:'Certifications',langs:'Languages'},
+    edit_btn:'Edit',pdf_btn:'↓ PDF',del_btn:'Delete'
+  },
+fr: {
+    badge:'Gratuit \u00b7 Optimis\u00e9 ATS \u00b7 Sans inscription',
+    h1:'Cr\u00e9ez un CV<br>qui vous fait <em>embaucher.</em>',
+    sub:'R\u00e9pondez \u00e0 des questions simples. Nous cr\u00e9ons un CV optimis\u00e9 ATS instantan\u00e9ment. T\u00e9l\u00e9chargez en PDF \u2014 gratuit, pour toujours.',
+    cta1:'&#9889; Cr\u00e9er mon CV', cta2:'&#128193; Charger un CV enregistr\u00e9',
+    feat1:'Aper\u00e7u en direct',feat2:'Score ATS',feat3:'T\u00e9l\u00e9chargement PDF',feat4:'Sauvegarder et modifier',feat5:'100% Gratuit',
+    steps:['Personnel','R\u00e9sum\u00e9','Comp\u00e9tences','Exp\u00e9rience','Formation','Langues'],
+    eye:['\u00c9tape 1 sur 6','\u00c9tape 2 sur 6','\u00c9tape 3 sur 6','\u00c9tape 4 sur 6','\u00c9tape 5 sur 6','\u00c9tape 6 sur 6 \u2014 Presque fini !'],
+    title:['Informations personnelles','R\u00e9sum\u00e9 professionnel','Comp\u00e9tences techniques','Exp\u00e9rience professionnelle','Formation et certifications','Langues'],
+    desc:[
+      'Vos coordonn\u00e9es apparaissent en haut de chaque CV.',
+      '3 \u00e0 4 phrases. Les recruteurs lisent cela dans les 6 premi\u00e8res secondes.',
+      'Tapez une comp\u00e9tence et appuyez sur Entr\u00e9e ou virgule pour l\u2019ajouter.',
+      'Emplois, stages, b\u00e9n\u00e9volat. Le plus r\u00e9cent en premier.',
+      'Dipl\u00f4mes, formations, bootcamps et certifications professionnelles.',
+      'Ajoutez les langues que vous parlez, v\u00e9rifiez l\u2019aper\u00e7u et t\u00e9l\u00e9chargez.'
+    ],
+    tip1h:'Conseil ATS',tip1p:'Incluez LinkedIn et un portfolio \u2014 ils augmentent significativement les taux de r\u00e9ponse.',
+    tip2h:'Formule',tip2p:'[Poste] avec exp\u00e9rience en [comp\u00e9tences]. Ma\u00eetrise de [outils]. Recherche [poste cible] pour apporter [votre valeur].',
+    tip3h:'Mots-cl\u00e9s ATS',tip3p:'Utilisez des noms exacts : "Wazuh" plut\u00f4t que "outils SIEM". Ajoutez 5 \u00e0 10 comp\u00e9tences par cat\u00e9gorie.',
+    tip4h:'Points percutants',tip4p:'Commencez par des verbes d\u2019action : D\u00e9ploy\u00e9, Analys\u00e9, Construit, Configur\u00e9. Ajoutez des chiffres : "20+ utilisateurs".',
+    tip6h:'V\u00e9rification finale',tip6p:'V\u00e9rifiez l\u2019aper\u00e7u \u00e0 droite. Contr\u00f4lez votre nom, email et dates. Visez un score ATS de 80%+.',
+    lbl_name:'Nom complet',lbl_jobtitle:'Poste recherch\u00e9',lbl_loc:'Ville, Pays',lbl_phone:'T\u00e9l\u00e9phone',
+    lbl_email:'Email',lbl_portfolio:'Portfolio / GitHub',lbl_summary:'Votre r\u00e9sum\u00e9',
+    ph_name:'ex. Jean Dupont',ph_title:'ex. Analyste SOC Junior | Sp\u00e9cialiste en s\u00e9curit\u00e9 r\u00e9seau',
+    ph_loc:'Paris, France',ph_phone:'+33 6 00 00 00 00',ph_email:'vous@email.fr',
+    ph_li:'linkedin.com/in/votrenom',ph_gh:'github.com/votrenom',
+    ph_sum:'Analyste en cybers\u00e9curit\u00e9 junior sp\u00e9cialis\u00e9 dans les op\u00e9rations SOC et la s\u00e9curit\u00e9 r\u00e9seau...',
+    back:'\u2190 Retour',
+    next1:'Suivant : R\u00e9sum\u00e9 \u2192',next2:'Suivant : Comp\u00e9tences \u2192',next3:'Suivant : Exp\u00e9rience \u2192',
+    next4:'Suivant : Formation \u2192',next5:'Suivant : Langues \u2192',finish:'\ud83c\udf89 T\u00e9l\u00e9charger le PDF',
+    addskill:'+ Ajouter une cat\u00e9gorie',addexp:'+ Ajouter une exp\u00e9rience',addedu:'+ Ajouter une formation',
+    addcert:'+ Ajouter une certification',addlang:'+ Ajouter une langue',
+    edu_head:'Formation',cert_head:'Certifications',
+    save:'&#128190; Enregistrer',dl:'T\u00e9l\u00e9charger PDF',
+    ats_lbl:'Score de lisibilit\u00e9 ATS',
+    ats_c:'Contact',ats_s:'R\u00e9sum\u00e9',ats_sk:'Comp\u00e9tences',ats_e:'Exp\u00e9rience',ats_ed:'Formation',
+    preview:'Aper\u00e7u en direct \u2014 se met \u00e0 jour en temps r\u00e9el',
+    saved_title:'Mes <span>CV</span>',new2:'+ Nouveau',new3:'+ Cr\u00e9er nouveau',
+    saved_empty:'Aucun CV enregistr\u00e9 pour l\u2019instant.<br>Cr\u00e9ez-en un et il appara\u00eatra ici.',
+    rcard_skill:'Cat\u00e9gorie de comp\u00e9tences',rcard_exp:'Exp\u00e9rience',rcard_edu:'Formation',rcard_cert:'Certification',rcard_lang:'Langue',
+    sg_cat:'Nom de la cat\u00e9gorie',sg_cat_ph:'ex. SOC et SIEM, R\u00e9seaux, Tests d\u2019intrusion...',
+    skills_lbl:'Comp\u00e9tences',skills_hint:'Appuyez sur Entr\u00e9e ou virgule pour ajouter',skills_ph:'Tapez une comp\u00e9tence...',
+    company:'Entreprise',role:'Intitul\u00e9 du poste',type:'Type',loc_f:'Lieu',start:'Date de d\u00e9but',end:'Date de fin',
+    achievements:'R\u00e9alisations',ach_hint:'Verbe d\u2019action + chiffres',
+    ach_ph:'D\u00e9ploy\u00e9 Wazuh pour 10+ utilisateurs, r\u00e9duisant le temps de r\u00e9ponse de 30%...',
+    addbullet:'+ Ajouter un point',bullet_ph:'D\u00e9crivez ce que vous avez fait...',
+    degree:'Dipl\u00f4me / Titre',degree_ph:'ex. Licence en Informatique',
+    institution:'\u00c9tablissement',inst_ph:'Universit\u00e9 / \u00c9cole',year_lbl:'Ann\u00e9e',
+    cert_name:'Nom de la certification',cert_name_ph:'ex. Analyste en cybers\u00e9curit\u00e9 junior',
+    issuer:'Organisme \u00e9metteur',issuer_ph:'ex. Cisco',date_lbl:'Date d\u2019obtention',date_ph:'ex. D\u00e9c 2025',
+    language:'Langue',lang_ph:'ex. Fran\u00e7ais',level:'Niveau',
+    types:['Temps plein','Temps partiel','Stage','B\u00e9n\u00e9volat','Freelance','T\u00e9l\u00e9travail'],
+    levels:['Langue maternelle','Professionnel','Interm\u00e9diaire','\u00c9l\u00e9mentaire','Notions'],
+    toast_saved:'Enregistr\u00e9 ! \u2713',toast_del:'Supprim\u00e9',toast_pdf:'PDF t\u00e9l\u00e9charg\u00e9 ! \u2713',
+    rv_empty:'Commencez \u00e0 remplir vos informations et votre CV appara\u00eatra ici.',
+    rv_sections:{summary:'R\u00e9sum\u00e9 professionnel',skills:'Comp\u00e9tences techniques',exp:'Exp\u00e9rience professionnelle',edu:'Formation',certs:'Certifications',langs:'Langues'},
+    edit_btn:'Modifier',pdf_btn:'\u2193 PDF',del_btn:'Supprimer'
+  },
+  es: {
+    badge:'Gratis · Optimizado ATS · Sin Registro',
+    h1:'Crea un currículum<br>que te consiga <em>trabajo.</em>',
+    sub:'Responde preguntas simples. Construimos tu currículum optimizado para ATS al instante. Descarga en PDF — gratis, para siempre.',
+    cta1:'&#9889; Crear mi Currículum', cta2:'&#128193; Cargar Currículum Guardado',
+    feat1:'Vista Previa',feat2:'Puntuación ATS',feat3:'Descarga PDF',feat4:'Guardar y Editar',feat5:'100% Gratis',
+    steps:['Personal','Resumen','Habilidades','Experiencia','Educación','Idiomas'],
+    eye:['Paso 1 de 6','Paso 2 de 6','Paso 3 de 6','Paso 4 de 6','Paso 5 de 6','Paso 6 de 6 — ¡Casi listo!'],
+    title:['Información Personal','Resumen Profesional','Habilidades Técnicas','Experiencia Laboral','Educación y Certificaciones','Idiomas'],
+    desc:[
+      'Tus datos de contacto aparecen en la parte superior del currículum.',
+      '3–4 oraciones. Los reclutadores leen esto en los primeros 6 segundos.',
+      'Escribe una habilidad y presiona Enter o coma para añadirla.',
+      'Empleos, prácticas, voluntariado. Lo más reciente primero.',
+      'Títulos, diplomas, bootcamps y certificaciones profesionales.',
+      'Añade los idiomas que hablas, revisa la vista previa y descarga.'
+    ],
+    tip1h:'Consejo ATS',tip1p:'Incluye tu LinkedIn y portafolio — aumentan significativamente las respuestas de reclutadores.',
+    tip2h:'Fórmula',tip2p:'[Rol] con experiencia en [habilidades]. Competente en [herramientas]. Busco [puesto objetivo] para aplicar [tu valor].',
+    tip3h:'Palabras Clave ATS',tip3p:'Usa nombres exactos: "Wazuh" en vez de "herramientas SIEM". Añade 5–10 habilidades por categoría.',
+    tip4h:'Puntos impactantes',tip4p:'Empieza con verbos de acción: Implementé, Analicé, Construí, Configuré. Añade números: "20+ usuarios", "50 incidentes".',
+    tip6h:'Revisión Final',tip6p:'Revisa la vista previa a la derecha. Verifica tu nombre, email y fechas. Apunta a una puntuación ATS de 80%+.',
+    lbl_name:'Nombre Completo',lbl_jobtitle:'Puesto Objetivo',lbl_loc:'Ciudad, País',lbl_phone:'Teléfono',
+    lbl_email:'Email',lbl_portfolio:'Portafolio / GitHub',lbl_summary:'Tu Resumen',
+    ph_name:'ej. Juan García',ph_title:'ej. Analista SOC Junior | Especialista en Seguridad de Redes',
+    ph_loc:'Ciudad, País',ph_phone:'+34 600 000 000',ph_email:'tú@email.com',
+    ph_li:'linkedin.com/in/tunombre',ph_gh:'github.com/tunombre',
+    ph_sum:'Analista de Ciberseguridad Junior especializado en operaciones SOC y seguridad de redes...',
+    back:'← Atrás',
+    next1:'Siguiente: Resumen →',next2:'Siguiente: Habilidades →',next3:'Siguiente: Experiencia →',
+    next4:'Siguiente: Educación →',next5:'Siguiente: Idiomas →',finish:'🎉 Descargar PDF',
+    addskill:'+ Añadir Categoría de Habilidades',addexp:'+ Añadir Experiencia',addedu:'+ Añadir Educación',
+    addcert:'+ Añadir Certificación',addlang:'+ Añadir Idioma',
+    edu_head:'Educación',cert_head:'Certificaciones',
+    save:'&#128190; Guardar',dl:'Descargar PDF',
+    ats_lbl:'Puntuación de Legibilidad ATS',
+    ats_c:'Contacto',ats_s:'Resumen',ats_sk:'Habilidades',ats_e:'Experiencia',ats_ed:'Educación',
+    preview:'Vista Previa — se actualiza mientras escribes',
+    saved_title:'Mis <span>Currículums</span>',new2:'+ Nuevo',new3:'+ Crear Nuevo',
+    saved_empty:'Aún no hay currículums guardados.<br>Crea uno y aparecerá aquí.',
+    rcard_skill:'Categoría de Habilidades',rcard_exp:'Experiencia',rcard_edu:'Educación',rcard_cert:'Certificación',rcard_lang:'Idioma',
+    sg_cat:'Nombre de Categoría',sg_cat_ph:'ej. SOC y SIEM, Redes, Pruebas de Penetración...',
+    skills_lbl:'Habilidades',skills_hint:'Presiona Enter o coma para añadir',skills_ph:'Escribe una habilidad...',
+    company:'Empresa',role:'Cargo',type:'Tipo',loc_f:'Ubicación',start:'Fecha Inicio',end:'Fecha Fin',
+    achievements:'Logros',ach_hint:'Verbo de acción + números',
+    ach_ph:'Implementé Wazuh para 10+ usuarios, reduciendo el tiempo de respuesta un 30%...',
+    addbullet:'+ Añadir punto',bullet_ph:'Describe lo que hiciste...',
+    degree:'Título / Diploma',degree_ph:'ej. Licenciatura en Ciencias de la Computación',
+    institution:'Institución',inst_ph:'Universidad / Escuela',year_lbl:'Año',
+    cert_name:'Nombre de la Certificación',cert_name_ph:'ej. Analista de Ciberseguridad Junior',
+    issuer:'Emisor',issuer_ph:'ej. Cisco',date_lbl:'Fecha de Emisión',date_ph:'ej. Dic 2025',
+    language:'Idioma',lang_ph:'ej. Español',level:'Nivel',
+    types:['Tiempo completo','Medio tiempo','Prácticas','Voluntario','Freelance','Remoto'],
+    levels:['Nativo','Profesional','Intermedio','Elemental','Básico'],
+    toast_saved:'¡Guardado! ✓',toast_del:'Eliminado',toast_pdf:'¡PDF descargado! ✓',
+    rv_empty:'Completa tus datos y tu currículum aparecerá aquí.',
+    rv_sections:{summary:'Resumen Profesional',skills:'Habilidades Técnicas',exp:'Experiencia Profesional',edu:'Educación',certs:'Certificaciones',langs:'Idiomas'},
+    edit_btn:'Editar',pdf_btn:'↓ PDF',del_btn:'Eliminar'
+  }
+};
+
+/* ═══════════════════════════════════
+   STATE
+═══════════════════════════════════ */
+var lang = 'en';
+var R = newResume();
+var curStep = 1;
+var maxStep = 1;
+var curTemplate = 'classic'; // classic | modern | exec | minimal
+
+function newResume() {
+  return { id:Date.now().toString(), savedAt:'', lang:'en', name:'',title:'',loc:'',phone:'',email:'',li:'',gh:'',summary:'',skills:[],exp:[],edu:[],certs:[],langs:[] };
+}
+
+/* ═══════════════════════════════════
+   LANGUAGE SYSTEM
+═══════════════════════════════════ */
+function pickLang(l) {
+  lang = l;
+  document.getElementById('lang-pick').classList.add('hide');
+  applyTranslations();
+  showPage('pg-land');
+}
+
+function switchLang(l) {
+  lang = l;
+  applyTranslations();
+  buildStepNav();
+  updatePlaceholders();
+  liveRender();
+  showToast(l === 'en' ? 'Switched to English' : 'Cambiado a Español');
+}
+
+function applyTranslations() {
+  var t = T[lang];
+
+  // Update lang toggle buttons
+  ['lt-en','lt2-en'].forEach(function(id){ var el=document.getElementById(id); if(el){ el.className='lang-btn'+(lang==='en'?' active':''); } });
+  ['lt-es','lt2-es'].forEach(function(id){ var el=document.getElementById(id); if(el){ el.className='lang-btn'+(lang==='es'?' active':''); } });
+  ['lt-fr','lt2-fr'].forEach(function(id){ var el=document.getElementById(id); if(el){ el.className='lang-btn'+(lang==='fr'?' active':''); } });
+
+  // Landing
+  setHTML('lbl-badge', t.badge);
+  setHTML('lbl-h1', t.h1);
+  setHTML('lbl-sub', t.sub);
+  setHTML('lbl-cta1', t.cta1);
+  setHTML('lbl-cta2', t.cta2);
+  document.querySelectorAll('.t[data-k]').forEach(function(el){
+    var k = el.getAttribute('data-k');
+    if(t[k]) el.textContent = t[k];
+  });
+
+  // Builder step labels
+  for(var i=1;i<=6;i++){
+    setTxt('eye'+i, t.eye[i-1]);
+    setTxt('title'+i, t.title[i-1]);
+    setTxt('desc'+i, t.desc[i-1]);
+  }
+  setTxt('tip1h',t.tip1h); setTxt('tip1p',t.tip1p);
+  setTxt('tip2h',t.tip2h); setTxt('tip2p',t.tip2p);
+  setTxt('tip3h',t.tip3h); setTxt('tip3p',t.tip3p);
+  setTxt('tip4h',t.tip4h); setTxt('tip4p',t.tip4p);
+  setTxt('tip6h',t.tip6h); setTxt('tip6p',t.tip6p);
+
+  // Field labels
+  setTxt('lbl-name',t.lbl_name); setTxt('lbl-jobtitle',t.lbl_jobtitle);
+  setTxt('lbl-loc',t.lbl_loc); setTxt('lbl-phone',t.lbl_phone);
+  setTxt('lbl-email',t.lbl_email); setTxt('lbl-portfolio',t.lbl_portfolio);
+  setTxt('lbl-summary',t.lbl_summary);
+
+  // Buttons
+  setHTML('lbl-save',t.save); setHTML('lbl-dl',t.dl);
+  setTxt('lbl-next1',t.next1); setTxt('lbl-next2',t.next2); setTxt('lbl-next3',t.next3);
+  setTxt('lbl-next4',t.next4); setTxt('lbl-next5',t.next5); setTxt('lbl-finish',t.finish);
+  setTxt('lbl-back2',t.back); setTxt('lbl-back3',t.back); setTxt('lbl-back4',t.back);
+  setTxt('lbl-back5',t.back); setTxt('lbl-back6',t.back);
+  setTxt('lbl-addskill',t.addskill); setTxt('lbl-addexp',t.addexp);
+  setTxt('lbl-addedu',t.addedu); setTxt('lbl-addcert',t.addcert); setTxt('lbl-addlang',t.addlang);
+  setTxt('lbl-edu-head',t.edu_head); setTxt('lbl-cert-head',t.cert_head);
+
+  // ATS labels
+  setTxt('lbl-ats',t.ats_lbl); setTxt('ats-c-lbl',t.ats_c); setTxt('ats-s-lbl',t.ats_s);
+  setTxt('ats-sk-lbl',t.ats_sk); setTxt('ats-e-lbl',t.ats_e); setTxt('ats-ed-lbl',t.ats_ed);
+  setTxt('lbl-preview',t.preview);
+
+  // Saved page
+  setHTML('lbl-saved-title',t.saved_title);
+  setHTML('lbl-new2',t.new2); setHTML('lbl-new3',t.new3);
+
+  updatePlaceholders();
+}
+
+function updatePlaceholders() {
+  var t = T[lang];
+  setPH('p-name',t.ph_name); setPH('p-title',t.ph_title); setPH('p-loc',t.ph_loc);
+  setPH('p-phone',t.ph_phone); setPH('p-email',t.ph_email);
+  setPH('p-li',t.ph_li); setPH('p-gh',t.ph_gh); setPH('p-sum',t.ph_sum);
+}
+
+function setHTML(id,v){ var el=document.getElementById(id); if(el) el.innerHTML=v||''; }
+function setTxt(id,v){ var el=document.getElementById(id); if(el) el.textContent=v||''; }
+function setPH(id,v){ var el=document.getElementById(id); if(el) el.placeholder=v||''; }
+
+/* ═══════════════════════════════════
+   PAGE NAVIGATION
+═══════════════════════════════════ */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('on'); });
+  document.getElementById(id).classList.add('on');
+}
+function goLand() { showPage('pg-land'); }
+function goSaved() { renderSaved(); showPage('pg-saved'); }
+
+function startNew() {
+  R = newResume();
+  R.lang = lang;
+  curStep = 1;
+  maxStep = 1;
+  clearForm();
+  addSkillGroup(); addExp(); addEdu(); addLang();
+  goStep(1);
+  showPage('pg-build');
+}
+
+/* ═══════════════════════════════════
+   STEP NAVIGATION
+═══════════════════════════════════ */
+function goStep(n) {
+  collectAll();
+  document.getElementById('s'+curStep).classList.remove('on');
+  curStep = n;
+  if (n > maxStep) maxStep = n; // track furthest reached
+  document.getElementById('s'+curStep).classList.add('on');
+  buildStepNav();
+  liveRender();
+  document.getElementById('form-pane').scrollTop = 0;
+}
+
+function buildStepNav() {
+  var wrap = document.getElementById('tb-steps');
+  if(!wrap) return;
+  wrap.innerHTML = '';
+  var steps = T[lang].steps;
+  steps.forEach(function(lbl,i) {
+    var n=i+1, done=n<curStep, now=n===curStep, reachable=n<=maxStep;
+    var d=document.createElement('div');
+    d.className='tp'+(done?' done':'')+(now?' now':'')+(reachable&&!now?' reachable':'');
+    d.style.cursor=reachable?'pointer':'default';
+    d.onclick=(function(s,r){ return function(){ if(r) goStep(s); }; })(n,reachable);
+    d.innerHTML='<span class="tn">'+(done?'&#10003;':n)+'</span><span>'+lbl+'</span>';
+    wrap.appendChild(d);
+    if(n<steps.length){ var sep=document.createElement('span'); sep.className='tp-sep'; sep.textContent='›'; wrap.appendChild(sep); }
+  });
+}
+
+/* ═══════════════════════════════════
+   DYNAMIC FORM BUILDERS
+═══════════════════════════════════ */
+function addSkillGroup(cat,items) {
+  var t=T[lang]; cat=cat||''; items=items||[];
+  var wrap=document.getElementById('sg-wrap');
+  var d=document.createElement('div'); d.className='rcard';
+  var chipsHtml=items.map(function(s){ return '<span class="chip">'+hesc(s)+'<span class="chip-del" onclick="delChip(this)">x</span></span>'; }).join('');
+  d.innerHTML=
+    '<div class="rcard-top"><span class="rcard-lbl">'+t.rcard_skill+'</span>'+
+    '<button class="rcard-del" onclick="this.closest(\'.rcard\').remove();liveRender()">x</button></div>'+
+    '<div class="fg"><div class="fl">'+t.sg_cat+'</div>'+
+    '<input class="fi sg-cat" placeholder="'+hesc(t.sg_cat_ph)+'" value="'+hesc(cat)+'" oninput="liveRender()"></div>'+
+    '<div class="fg"><div class="fl">'+t.skills_lbl+' <span class="hint">'+t.skills_hint+'</span></div>'+
+    '<div class="chips-wrap" onclick="this.querySelector(\'.chip-in\').focus()">'+chipsHtml+
+    '<input class="chip-in" placeholder="'+hesc(t.skills_ph)+'" onkeydown="chipKey(event)" oninput="liveRender()">'+
+    '</div></div>';
+  wrap.appendChild(d);
+}
+
+function addExp(e) {
+  var t=T[lang]; e=e||{};
+  var wrap=document.getElementById('exp-wrap');
+  var d=document.createElement('div'); d.className='rcard';
+  var buls=(e.bullets||['']).map(function(b){
+    return '<div style="display:flex;gap:5px;margin-bottom:6px;align-items:flex-start">'+
+      '<span style="color:var(--g2);margin-top:11px;flex-shrink:0">•</span>'+
+      '<input class="fi exp-bul" placeholder="'+hesc(t.ach_ph)+'" value="'+hesc(b)+'" oninput="liveRender()" style="flex:1">'+
+      '<span onclick="this.parentNode.remove();liveRender()" style="color:var(--g2);cursor:pointer;font-size:18px;padding:4px;flex-shrink:0;line-height:1;user-select:none">×</span></div>';
+  }).join('');
+  var typeOptions=t.types.map(function(tp){ return '<option'+(( e.type===tp)?' selected':'')+'>'+tp+'</option>'; }).join('');
+  d.innerHTML=
+    '<div class="rcard-top"><span class="rcard-lbl">'+t.rcard_exp+'</span>'+
+    '<button class="rcard-del" onclick="this.closest(\'.rcard\').remove();liveRender()">x</button></div>'+
+    '<div class="frow">'+
+    '<div class="fg"><div class="fl">'+t.company+'</div><input class="fi exp-co" placeholder="'+t.company+'" value="'+hesc(e.company||'')+'" oninput="liveRender()"></div>'+
+    '<div class="fg"><div class="fl">'+t.role+'</div><input class="fi exp-ro" placeholder="'+t.role+'" value="'+hesc(e.role||'')+'" oninput="liveRender()"></div>'+
+    '</div><div class="frow">'+
+    '<div class="fg"><div class="fl">'+t.type+'</div><select class="fsel exp-ty" oninput="liveRender()">'+typeOptions+'</select></div>'+
+    '<div class="fg"><div class="fl">'+t.loc_f+'</div><input class="fi exp-loc" placeholder="'+t.loc_f+'" value="'+hesc(e.loc||'')+'" oninput="liveRender()"></div>'+
+    '</div><div class="frow">'+
+    '<div class="fg"><div class="fl">'+t.start+'</div><input class="fi exp-st" placeholder="Jan 2024" value="'+hesc(e.start||'')+'" oninput="liveRender()"></div>'+
+    '<div class="fg"><div class="fl">'+t.end+'</div><input class="fi exp-en" placeholder="Present" value="'+hesc(e.end||'')+'" oninput="liveRender()"></div>'+
+    '</div><div class="fg"><div class="fl">'+t.achievements+' <span class="hint">'+t.ach_hint+'</span></div>'+
+    '<div class="exp-buls">'+buls+'</div>'+
+    '<button class="add-row" style="margin-top:6px" onclick="addBullet(this,\''+lang+'\')">'+t.addbullet+'</button></div>';
+  wrap.appendChild(d);
+}
+
+function addEdu(e) {
+  var t=T[lang]; e=e||{};
+  var wrap=document.getElementById('edu-wrap');
+  var d=document.createElement('div'); d.className='rcard';
+  d.innerHTML=
+    '<div class="rcard-top"><span class="rcard-lbl">'+t.rcard_edu+'</span>'+
+    '<button class="rcard-del" onclick="this.closest(\'.rcard\').remove();liveRender()">x</button></div>'+
+    '<div class="fg"><div class="fl">'+t.degree+'</div>'+
+    '<input class="fi edu-deg" placeholder="'+hesc(t.degree_ph)+'" value="'+hesc(e.deg||e.degree||'')+'" oninput="liveRender()"></div>'+
+    '<div class="frow">'+
+    '<div class="fg"><div class="fl">'+t.institution+'</div><input class="fi edu-ins" placeholder="'+hesc(t.inst_ph)+'" value="'+hesc(e.inst||'')+'" oninput="liveRender()"></div>'+
+    '<div class="fg"><div class="fl">'+t.year_lbl+'</div><input class="fi edu-yr" placeholder="2023" value="'+hesc(e.year||'')+'" oninput="liveRender()"></div>'+
+    '</div>';
+  wrap.appendChild(d);
+}
+
+function addCert(c) {
+  var t=T[lang]; c=c||{};
+  var wrap=document.getElementById('cert-wrap');
+  var d=document.createElement('div'); d.className='rcard';
+  d.innerHTML=
+    '<div class="rcard-top"><span class="rcard-lbl">'+t.rcard_cert+'</span>'+
+    '<button class="rcard-del" onclick="this.closest(\'.rcard\').remove();liveRender()">x</button></div>'+
+    '<div class="fg"><div class="fl">'+t.cert_name+'</div>'+
+    '<input class="fi cert-nm" placeholder="'+hesc(t.cert_name_ph)+'" value="'+hesc(c.name||'')+'" oninput="liveRender()"></div>'+
+    '<div class="frow">'+
+    '<div class="fg"><div class="fl">'+t.issuer+'</div><input class="fi cert-is" placeholder="'+hesc(t.issuer_ph)+'" value="'+hesc(c.issuer||'')+'" oninput="liveRender()"></div>'+
+    '<div class="fg"><div class="fl">'+t.date_lbl+'</div><input class="fi cert-dt" placeholder="'+hesc(t.date_ph)+'" value="'+hesc(c.date||'')+'" oninput="liveRender()"></div>'+
+    '</div>';
+  wrap.appendChild(d);
+}
+
+function addLang(l) {
+  var t=T[lang]; l=l||{};
+  var wrap=document.getElementById('lang-wrap');
+  var d=document.createElement('div'); d.className='rcard';
+  var lvlOpts=t.levels.map(function(lv){ return '<option'+(l.level===lv?' selected':'')+'>'+lv+'</option>'; }).join('');
+  d.innerHTML=
+    '<div class="rcard-top"><span class="rcard-lbl">'+t.rcard_lang+'</span>'+
+    '<button class="rcard-del" onclick="this.closest(\'.rcard\').remove();liveRender()">x</button></div>'+
+    '<div class="frow">'+
+    '<div class="fg"><div class="fl">'+t.language+'</div><input class="fi lang-nm" placeholder="'+hesc(t.lang_ph)+'" value="'+hesc(l.lang||'')+'" oninput="liveRender()"></div>'+
+    '<div class="fg"><div class="fl">'+t.level+'</div><select class="fsel lang-lv" oninput="liveRender()">'+lvlOpts+'</select></div>'+
+    '</div>';
+  wrap.appendChild(d);
+}
+
+function addBullet(btn) {
+  var t=T[lang];
+  var wrap=btn.previousElementSibling;
+  var row=document.createElement('div');
+  row.style.cssText='display:flex;gap:5px;margin-bottom:6px;align-items:flex-start';
+  row.innerHTML='<span style="color:var(--g2);margin-top:11px;flex-shrink:0">•</span>'+
+    '<input class="fi exp-bul" placeholder="'+hesc(t.bullet_ph)+'" oninput="liveRender()" style="flex:1">'+
+    '<span onclick="this.parentNode.remove();liveRender()" style="color:var(--g2);cursor:pointer;font-size:18px;padding:4px;flex-shrink:0;line-height:1;user-select:none">×</span>';
+  wrap.appendChild(row);
+  row.querySelector('input').focus();
+}
+
+/* ═══════════════════════════════════
+   CHIP INPUT
+═══════════════════════════════════ */
+function chipKey(e) {
+  if(e.key==='Enter'||e.key===','){
+    e.preventDefault();
+    var val=(e.target.value||'').replace(/,/g,'').trim();
+    if(val){
+      var chip=document.createElement('span'); chip.className='chip';
+      chip.innerHTML=hesc(val)+'<span class="chip-del" onclick="delChip(this)">x</span>';
+      e.target.parentNode.insertBefore(chip,e.target);
+      e.target.value=''; liveRender();
+    }
+  } else if(e.key==='Backspace'&&!e.target.value){
+    var prev=e.target.previousElementSibling;
+    if(prev&&prev.classList.contains('chip')){ prev.remove(); liveRender(); }
+  }
+}
+function delChip(el){ el.closest('.chip').remove(); liveRender(); }
+
+/* ═══════════════════════════════════
+   COLLECT FORM DATA
+═══════════════════════════════════ */
+function collectAll() {
+  R.name=gv('p-name'); R.title=gv('p-title'); R.loc=gv('p-loc');
+  R.phone=gv('p-phone'); R.email=gv('p-email'); R.li=gv('p-li'); R.gh=gv('p-gh');
+  R.summary=gv('p-sum'); R.lang=lang;
+  R.skills=[];
+  document.querySelectorAll('#sg-wrap .rcard').forEach(function(c){
+    var cat=c.querySelector('.sg-cat')?c.querySelector('.sg-cat').value.trim():'';
+    var chips=Array.from(c.querySelectorAll('.chip')).map(function(ch){ return ch.textContent.replace('x','').trim(); }).filter(Boolean);
+    var typed=c.querySelector('.chip-in')?c.querySelector('.chip-in').value.trim():'';
+    if(typed) chips.push(typed);
+    if(cat||chips.length) R.skills.push({cat:cat,items:chips});
+  });
+  R.exp=[];
+  document.querySelectorAll('#exp-wrap .rcard').forEach(function(c){
+    var co=c.querySelector('.exp-co')?c.querySelector('.exp-co').value.trim():'';
+    var ro=c.querySelector('.exp-ro')?c.querySelector('.exp-ro').value.trim():'';
+    if(!co&&!ro) return;
+    R.exp.push({company:co,role:ro,type:c.querySelector('.exp-ty')?c.querySelector('.exp-ty').value:'',loc:c.querySelector('.exp-loc')?c.querySelector('.exp-loc').value.trim():'',start:c.querySelector('.exp-st')?c.querySelector('.exp-st').value.trim():'',end:c.querySelector('.exp-en')?c.querySelector('.exp-en').value.trim():'',bullets:Array.from(c.querySelectorAll('.exp-bul')).map(function(i){ return i.value.trim(); }).filter(Boolean)});
+  });
+  R.edu=[];
+  document.querySelectorAll('#edu-wrap .rcard').forEach(function(c){
+    var deg=c.querySelector('.edu-deg')?c.querySelector('.edu-deg').value.trim():'';
+    if(!deg) return;
+    R.edu.push({deg:deg,inst:c.querySelector('.edu-ins')?c.querySelector('.edu-ins').value.trim():'',year:c.querySelector('.edu-yr')?c.querySelector('.edu-yr').value.trim():''});
+  });
+  R.certs=[];
+  document.querySelectorAll('#cert-wrap .rcard').forEach(function(c){
+    var nm=c.querySelector('.cert-nm')?c.querySelector('.cert-nm').value.trim():'';
+    if(!nm) return;
+    R.certs.push({name:nm,issuer:c.querySelector('.cert-is')?c.querySelector('.cert-is').value.trim():'',date:c.querySelector('.cert-dt')?c.querySelector('.cert-dt').value.trim():''});
+  });
+  R.langs=[];
+  document.querySelectorAll('#lang-wrap .rcard').forEach(function(c){
+    var ln=c.querySelector('.lang-nm')?c.querySelector('.lang-nm').value.trim():'';
+    if(!ln) return;
+    R.langs.push({lang:ln,level:c.querySelector('.lang-lv')?c.querySelector('.lang-lv').value:'Intermediate'});
+  });
+}
+
+function gv(id){ var el=document.getElementById(id); return el?el.value.trim():''; }
+function hesc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* ═══════════════════════════════════
+   LIVE PREVIEW
+═══════════════════════════════════ */
+function liveRender() { collectAll(); renderPreview(); renderATS(); }
+
+/* ═══════════════════════════════════
+   TEMPLATE SYSTEM
+═══════════════════════════════════ */
+var TEMPLATES = ['classic','modern','exec','minimal'];
+
+function setTemplate(name, silent) {
+  curTemplate = name;
+  TEMPLATES.forEach(function(t) {
+    var btn = document.getElementById('tpl-btn-'+t);
+    var badge = document.getElementById('tpl-active-'+t);
+    if(btn) btn.className = 'tpl-card' + (t===name ? ' active' : '');
+    if(badge) badge.style.display = t===name ? '' : 'none';
+  });
+  if(!silent) liveRender();
+}
+
+function renderPreview() {
+  collectAll();
+  var r=R, t=T[lang], sec=t.rv_sections;
+  var hasContent=r.name||r.email||r.summary||r.skills.length||r.exp.length||r.edu.length;
+  if(!hasContent){
+    document.getElementById('rv').innerHTML='<div class="rv-empty">'+t.rv_empty+'</div>';
+    document.getElementById('rv').className='';
+    return;
+  }
+  if(curTemplate==='modern') renderModern(r,sec);
+  else if(curTemplate==='exec') renderExec(r,sec);
+  else if(curTemplate==='minimal') renderMinimal(r,sec);
+  else renderClassic(r,sec);
+}
+
+function rvCon(r) {
+  return [r.loc,r.phone,r.email,r.li,r.gh].filter(Boolean).join(' &nbsp;|&nbsp; ');
+}
+
+/* ── CLASSIC ── */
+function renderClassic(r,sec) {
+  var el=document.getElementById('rv');
+  el.className='tpl-classic';
+  el.style.padding='13mm 15mm';
+  var h='';
+  h+='<h1>'+(r.name||'')+'</h1>';
+  if(r.title) h+='<div class="rv-sub">'+r.title+'</div>';
+  var con=rvCon(r); if(con) h+='<div class="rv-con">'+con+'</div>';
+  h+='<hr class="rv-hr">';
+  if(r.summary) h+='<div class="rv-h2">'+sec.summary+'</div><p class="rv-sum">'+r.summary+'</p>';
+  var sg=r.skills.filter(function(s){return s.items.length>0;});
+  if(sg.length){
+    h+='<div class="rv-h2">'+sec.skills+'</div><table class="rv-st"><tbody>';
+    for(var i=0;i<sg.length;i+=2){
+      var L='<b>'+(sg[i].cat||'Skills')+':</b> '+sg[i].items.join(', ');
+      var Rv=sg[i+1]?'<b>'+(sg[i+1].cat||'Skills')+':</b> '+sg[i+1].items.join(', '):'';
+      h+='<tr><td>'+L+'</td><td>'+Rv+'</td></tr>';
+    }
+    h+='</tbody></table>';
+  }
+  if(r.exp.length){
+    h+='<div class="rv-h2">'+sec.exp+'</div>';
+    r.exp.forEach(function(e){
+      var tp=(e.type&&e.type!=='Full-time'&&e.type!=='Tiempo completo'&&e.type!=='Temps plein')?' ('+e.type+')':'';
+      var org=(e.company||'')+tp, dates=[e.start,e.end].filter(Boolean).join(' – ');
+      h+='<div class="rv-ent"><div class="rv-etop"><span class="rv-eorg">'+org+'</span><span class="rv-edate">'+dates+'</span></div>';
+      if(e.role) h+='<div class="rv-erole">'+e.role+'</div>';
+      if(e.bullets&&e.bullets.length){h+='<ul class="rv-ul">';e.bullets.forEach(function(b){h+='<li>'+b+'</li>';});h+='</ul>';}
+      h+='</div>';
+    });
+  }
+  if(r.edu.length){
+    h+='<div class="rv-h2">'+sec.edu+'</div>';
+    r.edu.forEach(function(e){h+='<div class="rv-edu"><b>'+e.deg+'</b>'+(e.inst?' – '+e.inst:'')+(e.year?' <span style="color:#666">('+e.year+')</span>':'')+'</div>';});
+  }
+  if(r.certs.length){
+    h+='<div class="rv-h2">'+sec.certs+'</div><div class="rv-cgrid">';
+    r.certs.forEach(function(c){h+='<div>'+c.name+(c.issuer?' – '+c.issuer:'')+(c.date?' <span style="color:#666">('+c.date+')</span>':'')+'</div>';});
+    h+='</div>';
+  }
+  if(r.langs.length){
+    h+='<div class="rv-h2">'+sec.langs+'</div><div class="rv-lang">';
+    r.langs.forEach(function(l){h+='<span><b>'+l.lang+':</b> '+l.level+'</span>';});
+    h+='</div>';
+  }
+  el.innerHTML=h;
+}
+
+/* ── MODERN (sidebar stripe) ── */
+function renderModern(r,sec) {
+  var el=document.getElementById('rv');
+  el.className='tpl-modern';
+  el.style.padding='0';
+  var m='';
+  m+='<h1>'+(r.name||'')+'</h1>';
+  if(r.title) m+='<div class="rv-sub">'+r.title+'</div>';
+  var con=rvCon(r); if(con) m+='<div class="rv-con">'+con+'</div>';
+  m+='<hr class="rv-hr">';
+  if(r.summary) m+='<div class="rv-h2">'+sec.summary+'</div><p class="rv-sum">'+r.summary+'</p>';
+  var sg=r.skills.filter(function(s){return s.items.length>0;});
+  if(sg.length){
+    m+='<div class="rv-h2">'+sec.skills+'</div><table class="rv-st"><tbody>';
+    for(var i=0;i<sg.length;i+=2){
+      var L='<b>'+(sg[i].cat||'Skills')+':</b> '+sg[i].items.join(', ');
+      var Rv=sg[i+1]?'<b>'+(sg[i+1].cat||'Skills')+':</b> '+sg[i+1].items.join(', '):'';
+      m+='<tr><td>'+L+'</td><td>'+Rv+'</td></tr>';
+    }
+    m+='</tbody></table>';
+  }
+  if(r.exp.length){
+    m+='<div class="rv-h2">'+sec.exp+'</div>';
+    r.exp.forEach(function(e){
+      var tp=(e.type&&e.type!=='Full-time'&&e.type!=='Tiempo completo'&&e.type!=='Temps plein')?' ('+e.type+')':'';
+      var org=(e.company||'')+tp, dates=[e.start,e.end].filter(Boolean).join(' – ');
+      m+='<div class="rv-ent"><div class="rv-etop"><span class="rv-eorg">'+org+'</span><span class="rv-edate">'+dates+'</span></div>';
+      if(e.role) m+='<div class="rv-erole">'+e.role+'</div>';
+      if(e.bullets&&e.bullets.length){m+='<ul class="rv-ul">';e.bullets.forEach(function(b){m+='<li>'+b+'</li>';});m+='</ul>';}
+      m+='</div>';
+    });
+  }
+  if(r.edu.length){
+    m+='<div class="rv-h2">'+sec.edu+'</div>';
+    r.edu.forEach(function(e){m+='<div class="rv-edu"><b>'+e.deg+'</b>'+(e.inst?' – '+e.inst:'')+(e.year?' <span style="color:#666">('+e.year+')</span>':'')+'</div>';});
+  }
+  if(r.certs.length){
+    m+='<div class="rv-h2">'+sec.certs+'</div><div class="rv-cgrid">';
+    r.certs.forEach(function(c){m+='<div>'+c.name+(c.issuer?' – '+c.issuer:'')+(c.date?' <span style="color:#666">('+c.date+')</span>':'')+'</div>';});
+    m+='</div>';
+  }
+  if(r.langs.length){
+    m+='<div class="rv-h2">'+sec.langs+'</div><div class="rv-lang">';
+    r.langs.forEach(function(l){m+='<span><b>'+l.lang+':</b> '+l.level+'</span>';});
+    m+='</div>';
+  }
+  el.innerHTML='<div class="rv-sidebar"></div><div class="rv-main"><div class="rv-wrap">'+m+'</div></div>';
+}
+
+/* ── EXECUTIVE (two-column body, dark header) ── */
+function renderExec(r,sec) {
+  var el=document.getElementById('rv');
+  el.className='tpl-exec';
+  el.style.padding='13mm 15mm';
+
+  var hdr='<div class="rv-header">';
+  hdr+='<h1>'+(r.name||'')+'</h1>';
+  if(r.title) hdr+='<div class="rv-sub">'+r.title+'</div>';
+  var con=rvCon(r); if(con) hdr+='<div class="rv-con">'+con+'</div>';
+  hdr+='</div>';
+
+  // left column: summary + experience
+  var left='';
+  if(r.summary) left+='<div class="rv-h2">'+sec.summary+'</div><p class="rv-sum">'+r.summary+'</p>';
+  if(r.exp.length){
+    left+='<div class="rv-h2">'+sec.exp+'</div>';
+    r.exp.forEach(function(e){
+      var tp=(e.type&&e.type!=='Full-time'&&e.type!=='Tiempo completo'&&e.type!=='Temps plein')?' ('+e.type+')':'';
+      var org=(e.company||'')+tp, dates=[e.start,e.end].filter(Boolean).join(' – ');
+      left+='<div class="rv-ent"><div class="rv-etop"><span class="rv-eorg">'+org+'</span><span class="rv-edate">'+dates+'</span></div>';
+      if(e.role) left+='<div class="rv-erole">'+e.role+'</div>';
+      if(e.bullets&&e.bullets.length){left+='<ul class="rv-ul">';e.bullets.forEach(function(b){left+='<li>'+b+'</li>';});left+='</ul>';}
+      left+='</div>';
+    });
+  }
+
+  // right column: skills + edu + certs + langs
+  var right='';
+  var sg=r.skills.filter(function(s){return s.items.length>0;});
+  if(sg.length){
+    right+='<div class="rv-h2 gold">'+sec.skills+'</div>';
+    sg.forEach(function(s){
+      if(s.cat) right+='<div style="font-size:7.8pt;font-weight:700;color:#666;margin-bottom:2px">'+s.cat+'</div>';
+      s.items.forEach(function(item){right+='<span class="rv-skill-pill">'+item+'</span>';});
+      right+='<br>';
+    });
+  }
+  if(r.edu.length){
+    right+='<div class="rv-h2 gold" style="margin-top:8px">'+sec.edu+'</div>';
+    r.edu.forEach(function(e){
+      right+='<div class="rv-edu-item"><b>'+e.deg+'</b>';
+      if(e.inst) right+='<br><span style="color:#888">'+e.inst+'</span>';
+      if(e.year) right+='<br><span style="color:#aaa">'+e.year+'</span>';
+      right+='</div>';
+    });
+  }
+  if(r.certs.length){
+    right+='<div class="rv-h2 gold" style="margin-top:8px">'+sec.certs+'</div>';
+    r.certs.forEach(function(c){
+      right+='<div class="rv-cert-item">'+c.name;
+      if(c.issuer) right+='<br><span style="color:#888;font-size:7.8pt">'+c.issuer+'</span>';
+      if(c.date) right+='<span style="color:#aaa;font-size:7.8pt"> · '+c.date+'</span>';
+      right+='</div>';
+    });
+  }
+  if(r.langs.length){
+    right+='<div class="rv-h2 gold" style="margin-top:8px">'+sec.langs+'</div>';
+    r.langs.forEach(function(l){right+='<div class="rv-lang-item"><span>'+l.lang+'</span><span style="color:#888">'+l.level+'</span></div>';});
+  }
+
+  el.innerHTML=hdr+'<div class="rv-body"><div class="rv-left">'+left+'</div><div class="rv-right">'+right+'</div></div>';
+}
+
+/* ── MINIMAL ── */
+function renderMinimal(r,sec) {
+  var el=document.getElementById('rv');
+  el.className='tpl-minimal';
+  el.style.padding='16mm 18mm';
+  var h='';
+  h+='<h1>'+(r.name||'')+'</h1>';
+  if(r.title) h+='<div class="rv-sub">'+r.title+'</div>';
+  var con=rvCon(r); if(con) h+='<div class="rv-con">'+con+'</div>';
+  h+='<hr class="rv-hr">';
+  if(r.summary) h+='<div class="rv-h2">'+sec.summary+'</div><p class="rv-sum">'+r.summary+'</p>';
+  var sg=r.skills.filter(function(s){return s.items.length>0;});
+  if(sg.length){
+    h+='<div class="rv-h2">'+sec.skills+'</div><table class="rv-st"><tbody>';
+    for(var i=0;i<sg.length;i+=2){
+      var L=(sg[i].cat?'<span style="font-weight:600;color:#333">'+sg[i].cat+'</span>: ':'')+sg[i].items.join(', ');
+      var Rv=sg[i+1]?(sg[i+1].cat?'<span style="font-weight:600;color:#333">'+sg[i+1].cat+'</span>: ':'')+sg[i+1].items.join(', '):'';
+      h+='<tr><td>'+L+'</td><td>'+Rv+'</td></tr>';
+    }
+    h+='</tbody></table>';
+  }
+  if(r.exp.length){
+    h+='<div class="rv-h2">'+sec.exp+'</div>';
+    r.exp.forEach(function(e){
+      var tp=(e.type&&e.type!=='Full-time'&&e.type!=='Tiempo completo'&&e.type!=='Temps plein')?' ('+e.type+')':'';
+      var org=(e.company||'')+tp, dates=[e.start,e.end].filter(Boolean).join(' – ');
+      h+='<div class="rv-ent"><div class="rv-etop"><span class="rv-eorg">'+org+'</span><span class="rv-edate">'+dates+'</span></div>';
+      if(e.role) h+='<div class="rv-erole">'+e.role+'</div>';
+      if(e.bullets&&e.bullets.length){h+='<ul class="rv-ul">';e.bullets.forEach(function(b){h+='<li>'+b+'</li>';});h+='</ul>';}
+      h+='</div>';
+    });
+  }
+  if(r.edu.length){
+    h+='<div class="rv-h2">'+sec.edu+'</div>';
+    r.edu.forEach(function(e){h+='<div class="rv-edu">'+e.deg+(e.inst?' — '+e.inst:'')+(e.year?', '+e.year:'')+'</div>';});
+  }
+  if(r.certs.length){
+    h+='<div class="rv-h2">'+sec.certs+'</div><div class="rv-cgrid">';
+    r.certs.forEach(function(c){h+='<div>'+c.name+(c.issuer?' — '+c.issuer:'')+(c.date?', '+c.date:'')+'</div>';});
+    h+='</div>';
+  }
+  if(r.langs.length){
+    h+='<div class="rv-h2">'+sec.langs+'</div><div class="rv-lang">';
+    r.langs.forEach(function(l){h+='<span>'+l.lang+' — '+l.level+'</span>';});
+    h+='</div>';
+  }
+  el.innerHTML=h;
+}
+
+
+/* ═══════════════════════════════════
+   ATS SCORE
+═══════════════════════════════════ */
+function renderATS() {
+  var r=R;
+  var sc={
+    c: Math.min(100,(r.name?20:0)+(r.email?20:0)+(r.phone?15:0)+(r.li?25:0)+(r.gh?20:0)),
+    s: r.summary.length>80?100:r.summary.length>30?60:r.summary.length>0?30:0,
+    sk: Math.min(100,r.skills.reduce(function(a,s){ return a+s.items.length; },0)*8),
+    e: Math.min(100,r.exp.length*35+r.exp.reduce(function(a,e){ return a+(e.bullets||[]).length*8; },0)),
+    ed: Math.min(100,r.edu.length*50+r.certs.length*20)
+  };
+  var overall=Math.round((sc.c+sc.s+sc.sk+sc.e+sc.ed)/5);
+  var badge=document.getElementById('ats-badge');
+  badge.textContent=overall+'%';
+  badge.className='ats-badge '+(overall>=75?'hi':overall>=45?'mid':'lo');
+  [['c','c'],['s','s'],['sk','sk'],['e','e'],['ed','ed']].forEach(function(m){
+    var v=sc[m[0]], cl=v>=75?'hi':v>=45?'mid':'lo';
+    var fill=document.getElementById('af-'+m[1]), pct=document.getElementById('ap-'+m[1]);
+    if(fill){ fill.style.width=v+'%'; fill.className='ats-fill '+cl; }
+    if(pct) pct.textContent=v+'%';
+  });
+}
+
+/* ═══════════════════════════════════
+   SAVE / LOAD
+═══════════════════════════════════ */
+function saveData(silent) {
+  collectAll();
+  if(!R.id) R.id=Date.now().toString();
+  R.template = curTemplate;
+  R.savedAt=new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  R.lang=lang;
+  var all=getSaved();
+  var idx=all.findIndex(function(x){ return x.id===R.id; });
+  if(idx>=0) all[idx]=JSON.parse(JSON.stringify(R)); else all.push(JSON.parse(JSON.stringify(R)));
+  try{ localStorage.setItem('rf4_resumes',JSON.stringify(all)); }catch(e){}
+  if(!silent) showToast(T[lang].toast_saved,'ok');
+}
+
+function getSaved(){ try{ var d=localStorage.getItem('rf4_resumes'); return d?JSON.parse(d):[]; }catch(e){ return []; } }
+
+function renderSaved() {
+  var all=getSaved(), t=T[lang];
+  var wrap=document.getElementById('saved-list');
+  if(!all.length){ wrap.innerHTML='<div class="saved-empty">'+t.saved_empty+'</div>'; return; }
+  wrap.innerHTML='';
+  all.slice().reverse().forEach(function(r){
+    var d=document.createElement('div'); d.className='sitem';
+    var flagEmoji = r.lang==='fr' ? '🇫🇷' : r.lang==='es' ? '🇪🇸' : '🇺🇸';
+    var langLabel = r.lang==='fr' ? 'Français' : r.lang==='es' ? 'Español' : 'English';
+    d.innerHTML=
+      '<div>'+
+        '<div class="sitem-name">'+hesc(r.name||'Untitled')+'</div>'+
+        '<div class="sitem-meta">'+hesc(r.title||'No title')+' · '+r.savedAt+'</div>'+
+        '<div class="sitem-lang">'+flagEmoji+' '+langLabel+'</div>'+
+      '</div>'+
+      '<div class="sitem-btns">'+
+        '<button class="sib amber" onclick="loadResume(\''+r.id+'\')">'+t.edit_btn+'</button>'+
+        '<button class="sib" onclick="dlSaved(\''+r.id+'\')">'+t.pdf_btn+'</button>'+
+        '<button class="sib danger" onclick="delResume(\''+r.id+'\')">'+t.del_btn+'</button>'+
+      '</div>';
+    wrap.appendChild(d);
+  });
+}
+
+function loadResume(id) {
+  var all=getSaved(), r=all.find(function(x){ return x.id===id; });
+  if(!r) return;
+  R=JSON.parse(JSON.stringify(r));
+  if(R.lang) { lang=R.lang; applyTranslations(); buildStepNav(); }
+  if(R.template) { setTemplate(R.template,true); }
+  populateForm(R);
+  curStep = 1;
+  maxStep = 6; // loaded resume = all steps accessible
+  goStep(1);
+  showPage('pg-build');
+}
+
+function delResume(id) {
+  if(!confirm(lang==='es'?'¿Eliminar este currículum?':'Delete this resume?')) return;
+  var all=getSaved().filter(function(x){ return x.id!==id; });
+  try{ localStorage.setItem('rf4_resumes',JSON.stringify(all)); }catch(e){}
+  renderSaved(); showToast(T[lang].toast_del);
+}
+
+function dlSaved(id) {
+  var all=getSaved(), r=all.find(function(x){ return x.id===id; });
+  if(!r) return;
+  R=JSON.parse(JSON.stringify(r));
+  if(R.lang) lang=R.lang;
+  generatePDF();
+}
+
+function clearForm() {
+  ['p-name','p-title','p-loc','p-phone','p-email','p-li','p-gh','p-sum'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+  ['sg-wrap','exp-wrap','edu-wrap','cert-wrap','lang-wrap'].forEach(function(id){ var el=document.getElementById(id); if(el) el.innerHTML=''; });
+}
+
+function populateForm(r) {
+  clearForm();
+  function sv(id,v){ var el=document.getElementById(id); if(el) el.value=v||''; }
+  sv('p-name',r.name); sv('p-title',r.title); sv('p-loc',r.loc);
+  sv('p-phone',r.phone); sv('p-email',r.email); sv('p-li',r.li); sv('p-gh',r.gh); sv('p-sum',r.summary);
+  (r.skills||[]).forEach(function(s){ addSkillGroup(s.cat||s.category,s.items||[]); });
+  if(!(r.skills||[]).length) addSkillGroup();
+  (r.exp||r.experience||[]).forEach(function(e){ addExp(e); });
+  if(!(r.exp||r.experience||[]).length) addExp();
+  (r.edu||r.education||[]).forEach(function(e){ addEdu(e); });
+  if(!(r.edu||r.education||[]).length) addEdu();
+  (r.certs||r.certifications||[]).forEach(function(c){ addCert(c); });
+  (r.langs||r.languages||[]).forEach(function(l){ addLang(l); });
+  if(!(r.langs||r.languages||[]).length) addLang();
+}
+
+/* ═══════════════════════════════════
+   PDF GENERATOR
+═══════════════════════════════════ */
+function doDownload() { collectAll(); saveData(true); generatePDF(); }
+
+function generatePDF() {
+  if(!window.jspdf){ showToast('PDF library loading, try again...'); return; }
+  var jsPDF=window.jspdf.jsPDF;
+  var doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  var W=210,ML=15,MR=15,MT=13,TW=180,y=MT;
+  var sec=T[lang].rv_sections;
+  var r=R;
+
+  // Color scheme per template
+  var accentR,accentG,accentB,headR,headG,headB;
+  if(curTemplate==='modern'){ accentR=74;accentG=144;accentB=217; headR=26;headG=26;headB=46; ML=20; TW=175; }
+  else if(curTemplate==='exec'){ accentR=240;accentG=165;accentB=0; headR=28;headG=35;headB=51; }
+  else if(curTemplate==='minimal'){ accentR=170;accentG=170;accentB=170; headR=17;headG=17;headB=17; ML=18;MR=18;TW=174; }
+  else{ accentR=0;accentG=0;accentB=0; headR=0;headG=0;headB=0; }
+
+  function sf(style,size){ doc.setFont('helvetica',style); doc.setFontSize(size); }
+  function sc(r,g,b){ doc.setTextColor(r,g,b); }
+  function tx(t,x,yy,opts){ doc.text(t||'',x,yy,opts||{}); }
+  function ln(yy,th,cr,cg,cb){ th=th||0.4; doc.setDrawColor(cr||0,cg||0,cb||0); doc.setLineWidth(th); doc.line(ML,yy,W-MR,yy); }
+  function sh(title,yy,isSidebar){
+    sf('bold',8.5); sc(accentR,accentG,accentB);
+    tx(title.toUpperCase(),ML,yy);
+    if(curTemplate==='minimal'){ doc.setDrawColor(accentR,accentG,accentB); doc.setLineWidth(0.3); doc.line(ML,yy+1.5,W-MR,yy+1.5); }
+    else if(curTemplate==='exec'||curTemplate==='classic'||curTemplate==='modern'){ ln(yy+1.5,0.5,accentR,accentG,accentB); }
+    return yy+6;
+  }
+
+  // ── HEADER ──
+  if(curTemplate==='exec'){
+    // Dark header band
+    doc.setFillColor(headR,headG,headB);
+    doc.rect(0,0,W,30,curTemplate==='exec'?'F':'');
+    sf('bold',18); sc(255,255,255);
+    tx((r.name||'').toUpperCase(),ML,MT+4); y=MT+10;
+    if(r.title){ sf('bold',9.5); sc(accentR,accentG,accentB); tx(r.title,ML,y); y+=5; }
+    var con=[r.loc,r.phone,r.email,r.li,r.gh].filter(Boolean).join('  |  ');
+    if(con){ sf('normal',8); sc(180,190,200); doc.splitTextToSize(con,TW-5).forEach(function(l){ tx(l,ML,y); y+=4; }); }
+    y+=4;
+  } else {
+    sf('bold', curTemplate==='minimal'?16:17); sc(headR,headG,headB);
+    if(curTemplate==='minimal'){
+      tx((r.name||'').toUpperCase(),ML,y); y+=6;
+    } else {
+      tx((r.name||'').toUpperCase(),W/2,y,{align:'center'}); y+=6;
+    }
+    if(r.title){
+      sf('bold',9.5); sc(accentR,accentG,accentB);
+      if(curTemplate==='minimal') tx(r.title,ML,y); else tx(r.title,W/2,y,{align:'center'});
+      y+=5;
+    }
+    var con=[r.loc,r.phone,r.email,r.li,r.gh].filter(Boolean).join('  |  ');
+    if(con){
+      sf('normal',8.3); sc(120,120,120);
+      var cLines=doc.splitTextToSize(con,TW);
+      cLines.forEach(function(l){
+        if(curTemplate==='minimal') tx(l,ML,y); else tx(l,W/2,y,{align:'center'});
+        y+=4;
+      });
+    }
+    if(curTemplate==='minimal'){ doc.setDrawColor(220,220,220); doc.setLineWidth(0.3); doc.line(ML,y+1,W-MR,y+1); y+=4; }
+    else{ ln(y+=1, curTemplate==='classic'?0.7:0.4, headR,headG,headB); y+=3; }
+  }
+
+  // For exec template: split into two columns in PDF
+  if(curTemplate==='exec'){
+    var leftW=TW*0.58, rightX=ML+leftW+6, rightW=TW*0.38;
+    var yL=y, yR=y;
+
+    // LEFT: summary + experience
+    if(r.summary){
+      sf('bold',8.5); sc(accentR,accentG,accentB);
+      tx(sec.summary.toUpperCase(),ML,yL);
+      doc.setDrawColor(accentR,accentG,accentB); doc.setLineWidth(0.5); doc.line(ML,yL+1.5,ML+leftW,yL+1.5);
+      yL+=6; sf('normal',9); sc(50,50,50);
+      doc.splitTextToSize(r.summary,leftW).forEach(function(l){ tx(l,ML,yL); yL+=4.8; }); yL+=2;
+    }
+    if(r.exp.length){
+      sf('bold',8.5); sc(accentR,accentG,accentB);
+      tx(sec.exp.toUpperCase(),ML,yL);
+      doc.setDrawColor(accentR,accentG,accentB); doc.setLineWidth(0.5); doc.line(ML,yL+1.5,ML+leftW,yL+1.5);
+      yL+=6;
+      r.exp.forEach(function(e){
+        if(yL>265){return;}
+        var tp=(e.type&&e.type!=='Full-time')?' ('+e.type+')':'';
+        var org=(e.company||'')+tp, dates=[e.start,e.end].filter(Boolean).join(' – ');
+        sf('bold',9.5); sc(headR,headG,headB); tx(org,ML,yL);
+        sf('bold',8.5); sc(accentR,accentG,accentB); tx(dates,ML+leftW,yL,{align:'right'}); yL+=4.5;
+        if(e.role){ sf('italic',8.5); sc(accentR,accentG,accentB); tx(e.role,ML,yL); yL+=4; }
+        (e.bullets||[]).forEach(function(b){
+          sf('normal',8.8); sc(50,50,50); tx('\u2022',ML,yL);
+          doc.splitTextToSize(b,leftW-4).forEach(function(bl){ tx(bl,ML+4,yL); yL+=4.5; });
+        });
+        yL+=2;
+      });
+    }
+
+    // RIGHT: skills + edu + certs + langs
+    var sg=(r.skills||[]).filter(function(s){return s.items&&s.items.length;});
+    if(sg.length){
+      sf('bold',8.5); sc(accentR,accentG,accentB);
+      tx(sec.skills.toUpperCase(),rightX,yR);
+      doc.setDrawColor(accentR,accentG,accentB); doc.setLineWidth(0.5); doc.line(rightX,yR+1.5,rightX+rightW,yR+1.5);
+      yR+=6;
+      sg.forEach(function(s){
+        if(s.cat){ sf('bold',8.5); sc(headR,headG,headB); tx(s.cat+':',rightX,yR); yR+=4; }
+        sf('normal',8.5); sc(60,60,60);
+        doc.splitTextToSize((s.items||[]).join(', '),rightW).forEach(function(l){ tx(l,rightX,yR); yR+=4.2; });
+        yR+=1;
+      });
+    }
+    if(r.edu.length){
+      yR+=2; sf('bold',8.5); sc(accentR,accentG,accentB);
+      tx(sec.edu.toUpperCase(),rightX,yR);
+      doc.setDrawColor(accentR,accentG,accentB); doc.setLineWidth(0.5); doc.line(rightX,yR+1.5,rightX+rightW,yR+1.5);
+      yR+=6;
+      r.edu.forEach(function(e){
+        sf('bold',9); sc(headR,headG,headB);
+        doc.splitTextToSize(e.deg||'',rightW).forEach(function(l){ tx(l,rightX,yR); yR+=4.2; });
+        if(e.inst){ sf('normal',8.3); sc(100,100,100); tx(e.inst,rightX,yR); yR+=4; }
+        if(e.year){ sf('normal',8); sc(150,150,150); tx(e.year,rightX,yR); yR+=4; }
+        yR+=1;
+      });
+    }
+    if(r.certs.length){
+      yR+=2; sf('bold',8.5); sc(accentR,accentG,accentB);
+      tx(sec.certs.toUpperCase(),rightX,yR);
+      doc.setDrawColor(accentR,accentG,accentB); doc.setLineWidth(0.5); doc.line(rightX,yR+1.5,rightX+rightW,yR+1.5);
+      yR+=6;
+      r.certs.forEach(function(c){
+        sf('normal',8.5); sc(50,50,50);
+        doc.splitTextToSize(c.name||'',rightW).forEach(function(l){ tx(l,rightX,yR); yR+=4.2; });
+        if(c.issuer){ sf('normal',8); sc(120,120,120); tx(c.issuer,rightX,yR); yR+=3.8; }
+        if(c.date){ sf('normal',7.8); sc(150,150,150); tx(c.date,rightX,yR); yR+=4; }
+        yR+=1;
+      });
+    }
+    if(r.langs.length){
+      yR+=2; sf('bold',8.5); sc(accentR,accentG,accentB);
+      tx(sec.langs.toUpperCase(),rightX,yR);
+      doc.setDrawColor(accentR,accentG,accentB); doc.setLineWidth(0.5); doc.line(rightX,yR+1.5,rightX+rightW,yR+1.5);
+      yR+=6;
+      r.langs.forEach(function(l){
+        sf('normal',8.5); sc(50,50,50); tx(l.lang+':',rightX,yR);
+        sf('normal',8.5); sc(120,120,120); tx(l.level,rightX+rightW,yR,{align:'right'}); yR+=4.5;
+      });
+    }
+
+    // draw separator line
+    doc.setDrawColor(220,220,220); doc.setLineWidth(0.3);
+    doc.line(ML+leftW+3,y,ML+leftW+3,Math.max(yL,yR));
+
+  } else {
+    // Single-column layout for classic, modern, minimal
+    if(r.summary){ y=sh(sec.summary,y); sf('normal',9); sc(50,50,50); doc.splitTextToSize(r.summary,TW).forEach(function(l){ tx(l,ML,y); y+=4.8; }); y+=2; }
+
+    var sg=(r.skills||[]).filter(function(s){return s.items&&s.items.length;});
+    if(sg.length){
+      y=sh(sec.skills,y);
+      var hw=TW/2-3,cy=[y,y],col=0;
+      sg.forEach(function(s){
+        var lbl=(s.cat||'Skills')+': ', full=lbl+(s.items||[]).join(', ');
+        var lines=doc.splitTextToSize(full,hw);
+        var x=col===0?ML:ML+hw+6;
+        lines.forEach(function(line,li){
+          if(li===0){ sf('bold',9); sc(accentR,accentG,accentB); tx(lbl,x,cy[col]); sf('normal',9); sc(50,50,50); tx(line.slice(lbl.length),x+doc.getTextWidth(lbl),cy[col]); }
+          else{ sf('normal',9); sc(50,50,50); tx(line,x,cy[col]); }
+          cy[col]+=4.8;
+        });
+        cy[col]+=1; col=1-col;
+      });
+      y=Math.max(cy[0],cy[1])+2;
+    }
+
+    if(r.exp.length){
+      y=sh(sec.exp,y);
+      r.exp.forEach(function(e){
+        if(y>265){ doc.addPage(); y=MT; }
+        var tp=(e.type&&e.type!=='Full-time')?' ('+e.type+')':'';
+        var org=(e.company||'')+tp, dates=[e.start,e.end].filter(Boolean).join(' – ');
+        sf('bold',9.5); sc(headR,headG,headB); tx(org,ML,y);
+        sf('bold',8.5); sc(accentR,accentG,accentB); tx(dates,W-MR,y,{align:'right'}); y+=4.5;
+        if(e.role){ sf('italic',9); sc(accentR,accentG,accentB); tx(e.role,ML,y); y+=4; }
+        (e.bullets||[]).forEach(function(b){
+          if(y>270){ doc.addPage(); y=MT; }
+          sf('normal',9); sc(50,50,50); tx('\u2022',ML,y);
+          doc.splitTextToSize(b,TW-4).forEach(function(bl){ tx(bl,ML+4,y); y+=4.5; });
+        });
+        y+=2;
+      });
+    }
+    if(r.edu.length){
+      if(y>258){ doc.addPage(); y=MT; }
+      y=sh(sec.edu,y);
+      r.edu.forEach(function(e){
+        sf('bold',9); sc(headR,headG,headB);
+        var deg=(e.deg||e.degree||'')+(e.inst?' — '+e.inst:'');
+        var lines=doc.splitTextToSize(deg,TW-16);
+        lines.forEach(function(l){ tx(l,ML,y); y+=4.5; });
+        if(e.year){ sf('normal',8.3); sc(150,150,150); tx('('+e.year+')',W-MR,y-4.5*lines.length,{align:'right'}); }
+        y+=1;
+      }); y+=1;
+    }
+    if(r.certs.length){
+      if(y>258){ doc.addPage(); y=MT; }
+      y=sh(sec.certs,y);
+      var hw2=TW/2-3,cy2=[y,y],col2=0;
+      r.certs.forEach(function(c){
+        var txt=(c.name||'')+(c.issuer?' — '+c.issuer:'')+(c.date?' ('+c.date+')':'');
+        var x=col2===0?ML:ML+hw2+6; sf('normal',9); sc(50,50,50);
+        doc.splitTextToSize(txt,hw2).forEach(function(l){ tx(l,x,cy2[col2]); cy2[col2]+=4.5; });
+        cy2[col2]+=1; col2=1-col2;
+      });
+      y=Math.max(cy2[0],cy2[1])+2;
+    }
+    if(r.langs.length){
+      if(y>270){ doc.addPage(); y=MT; }
+      y=sh(sec.langs,y); sf('normal',9); sc(50,50,50);
+      tx(r.langs.map(function(l){ return l.lang+': '+l.level; }).join('     '),ML,y);
+    }
+  }
+
+  // modern template: draw sidebar
+  if(curTemplate==='modern'){
+    doc.setFillColor(headR,headG,headB);
+    doc.rect(0,0,8,297,'F');
+  }
+
+  var fname=((r.name||'Resume').replace(/\s+/g,'_'))+'_'+curTemplate+'_Resume.pdf';
+  doc.save(fname);
+  showToast(T[lang].toast_pdf,'ok');
+}
+
+/* ═══════════════════════════════════
+   UTILITIES
+═══════════════════════════════════ */
+function cntUpd(el,id,max){ var n=el.value.length, el2=document.getElementById(id); if(el2){ el2.textContent=n+'/'+max; el2.style.color=n>max*.9?'var(--red)':''; } }
+
+function showToast(msg,type){ var el=document.getElementById('toast'); el.textContent=msg; el.className='on '+(type||''); clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },2800); }
+
+/* ═══════════════════════════════════
+   INIT
+═══════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', function() {
+  // Show lang picker on first load
+  document.getElementById('lang-pick').classList.remove('hide');
+});
+</script>
+</body>
+</html>
